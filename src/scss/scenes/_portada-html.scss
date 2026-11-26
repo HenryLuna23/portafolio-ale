@@ -1,0 +1,54 @@
+// PORTADA en HTML (Figma 142:196): imagen de la composición + texto de ayuda.
+@use '../abstracts' as *;
+
+.scene--portada {
+  --scene-bg: #121a47;
+  // Video del prototipo: de la portada al índice hay un corte directo (sin fundido).
+  --dur-element: 0ms;
+  --enter-delay: 0ms;
+
+  // Móvil: la composición se muestra completa arriba del texto, sin recortar.
+  .portada__art {
+    @include flow-mode {
+      top: 50%;
+      bottom: auto;
+      translate: 0 -55%;
+      left: 0;
+      width: 100vw;
+    }
+  }
+}
+
+.portada__img > img {
+  width: 100%;
+  height: auto;
+}
+
+.portada__ayuda {
+  margin: 0;
+  color: rgb(var(--c-white));
+  font-size: 0.95rem;
+  white-space: nowrap;
+
+  @include frame-mode {
+    font-size: max(0.75rem, u(19.86));
+  }
+
+  @include flow-mode {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6.5rem;
+    text-align: center;
+    white-space: normal;
+    padding-inline: 2rem;
+  }
+}
+
+// En pantallas táctiles el texto habla de deslizar.
+.portada__toque { display: none; }
+
+@media (hover: none) and (pointer: coarse) {
+  .portada__teclas { display: none; }
+  .portada__toque { display: inline; }
+}

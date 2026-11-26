@@ -1,0 +1,45 @@
+// =============================================================================
+// Punto de entrada de estilos.
+// Orden: tokens → Tailwind base → base propia → componentes → escenas → utilidades.
+// Las utilidades de Tailwind van al final para poder sobrescribir cualquier cosa.
+//
+// Sass exige que todos los @use vayan antes de cualquier otra regla, así que
+// los parciales se cargan con meta.load-css() para poder intercalarlos con las
+// directivas @tailwind en el orden correcto.
+// =============================================================================
+@use 'sass:meta';
+
+// Tokens publicados como CSS custom properties + fuentes
+@include meta.load-css('base/root');
+@include meta.load-css('base/fonts');
+
+@tailwind base;
+
+@include meta.load-css('base/base');
+@include meta.load-css('base/typography');
+
+@tailwind components;
+
+// Componentes
+@include meta.load-css('components/scene');
+@include meta.load-css('components/frame');
+@include meta.load-css('components/nav');
+@include meta.load-css('components/ui');
+@include meta.load-css('components/html-frame');
+
+// Escenas: estilos propios de una escena concreta (olas, personajes animados…).
+@include meta.load-css('scenes/indice');
+@include meta.load-css('scenes/capitulo-1');
+@include meta.load-css('scenes/arena');
+@include meta.load-css('scenes/capitulo-2');
+@include meta.load-css('scenes/capitulo-3');
+@include meta.load-css('scenes/capitulo-4');
+@include meta.load-css('scenes/capitulo-5');
+@include meta.load-css('scenes/capitulo-6');
+@include meta.load-css('scenes/capitulo-7');
+@include meta.load-css('scenes/capitulo-8');
+@include meta.load-css('scenes/capitulo-9');
+@include meta.load-css('scenes/cierre');
+@include meta.load-css('scenes/portada-html');
+
+@tailwind utilities;

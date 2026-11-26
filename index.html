@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <title>Alejandra Martínez · Portafolio 2026 — Diseñadora Estratégica</title>
+    <meta
+      name="description"
+      content="Portafolio 2026 de Alejandra Martínez, diseñadora estratégica: proyectos de UX, diseño de servicios, identidad de marca y gamificación."
+    />
+    <meta name="author" content="Alejandra Martínez" />
+    <meta name="theme-color" content="#1b2559" />
+
+    <!-- Open Graph / redes (og-image.jpg pendiente: 1200 × 630) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_SV" />
+    <meta property="og:title" content="Alejandra Martínez · Portafolio 2026" />
+    <meta property="og:description" content="Diseñadora estratégica. Proyectos de UX, diseño de servicios e identidad de marca." />
+    <meta property="og:image" content="./og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+
+    <!-- Si JavaScript está disponible, se marca antes de pintar para evitar parpadeos -->
+    <script>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+
+  <body>
+    <main class="scenes" data-scenes aria-label="Portafolio">
+      <!-- Las escenas se generan desde src/js/scenes-data.js (orden, textos alternativos e imágenes). -->
+      <noscript>
+        <p style="padding:2rem;color:#fff">Este portafolio necesita JavaScript para navegar entre escenas.</p>
+      </noscript>
+    </main>
+
+
+    <!-- Anuncio del cambio de escena para lectores de pantalla -->
+    <p class="sr-live" aria-live="polite" aria-atomic="true" data-live></p>
+  </body>
+</html>

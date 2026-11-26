@@ -1,0 +1,25 @@
+// Plantilla: Texto de proyecto (Figma: "TEXTO - PROYECTO N", ej. 145:341)
+// Bloques "Contexto / El reto / Usuario" + imagen destacada.
+@use '../abstracts' as *;
+
+.tpl-texto {
+  --scene-bg: var(--grad-texto);
+
+  .texto__grid {
+    display: grid;
+    gap: 1.5rem;
+
+    @include mq(md) {
+      // En Figma: dos columnas, izquierda x=117 (532 px), derecha x=844 (417 px).
+      grid-template-columns: 532fr 417fr;
+      column-gap: clamp(2rem, 14vw, 12rem);
+      row-gap: clamp(1.5rem, 4dvh, 2.5rem);
+    }
+  }
+
+  .texto__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-title-gap);
+  }
+}

@@ -1,0 +1,159 @@
+// =============================================================================
+// CAPÍTULO 8 — Rediseño de Moodle (Figma sección «PROYECTO 8»)
+// Lo común (fundido entre escenas, pausa de bucles, movimiento reducido) está en
+// _arena.scss; el mar (fadeWave, ciclo de 1.2 s) en _capitulo-1.scss.
+// Este capítulo no está en el video del prototipo: fondo y movimiento copiados de
+// Wendy's (1:50–2:41) e ITD (2:40–3:06), que son iguales: fondo azul oscuro, mar
+// abajo que cambia de forma y fundido entre escenas. Nada más se mueve.
+// =============================================================================
+@use '../abstracts' as *;
+
+// --- Fondos (medidos en el video: Inicio ≈ #17204c, Texto y Proceso aclaran abajo) ---
+// `.scene.scene--…` para ganarle al fondo común de _arena.scss (.scene:is(…)).
+.scene.scene--inicio-proyecto-8 {
+  --scene-bg: var(--grad-inicio);
+  --art-c: 0.22; // móvil: el «8» queda a la vista
+}
+
+.scene.scene--texto-proyecto-8 {
+  --scene-bg: var(--grad-texto);
+}
+
+.scene:is(
+  .scene--proceso-proyecto-8,
+  .scene--resultados-proyecto-8,
+  .scene--evidencia-proyecto-8,
+  .scene--resultados-extra-proyecto-8
+) {
+  --scene-bg: var(--grad-proceso);
+}
+
+// --- INICIO ---------------------------------------------------------------------
+// Cliente en dos líneas como el Figma (caja de 492 px): la segunda no debe partirse.
+.c8-cliente {
+  @include frame-mode {
+    white-space: nowrap;
+  }
+}
+
+// Título en dos líneas de 113 px (caja de 602 × 226 en el Figma).
+.c8-titulo {
+  @include frame-mode {
+    line-height: u(104); // Poppins baja más que Ragick: así no roza «Proyecto Grupal»
+    white-space: nowrap;
+  }
+}
+
+// Equipo: nombre (201 px) | nombre (228 px), divisores de 1 × 53 px a 10 px de cada texto.
+// La columna izquierda va 3.5 px más abajo que la derecha (como en el Figma y el video).
+.c8-team {
+  @include frame-mode {
+    align-items: flex-start;
+
+    .c8-team__a {
+      flex: none;
+      width: u(201);
+      padding-top: u(3.5);
+    }
+
+    .c8-team__b {
+      flex: none;
+      width: u(228);
+    }
+
+    .team__divider {
+      flex: none;
+      align-self: flex-start;
+      height: u(53);
+      margin-top: u(1.5);
+    }
+  }
+
+  p {
+    white-space: nowrap;
+  }
+}
+
+// --- TEXTO: cita destacada ----------------------------------------------------------
+// Primera línea en Poppins regular (24 px), el resto en display (42 px); 4 líneas
+// de ~42 px (caja de 507 × 167).
+.c8-cita {
+  margin: 0;
+  color: rgb(var(--c-sky));
+  line-height: 1.15;
+
+  @include frame-mode {
+    line-height: u(42);
+  }
+
+  &__intro,
+  &__fuerte {
+    display: block;
+  }
+
+  &__intro {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 1.2rem;
+    line-height: 1.4;
+
+    @include frame-mode {
+      font-size: max(0.9rem, u(24));
+      line-height: inherit;
+    }
+  }
+
+  &__fuerte {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-synthesis: none;
+    font-size: var(--fs-h2);
+    letter-spacing: -0.01em;
+
+    @include frame-mode {
+      font-size: max(1.4rem, u(42));
+    }
+  }
+}
+
+// --- PROCESO --------------------------------------------------------------------------
+// Círculos del Figma (USER CENTERED DESIGN): trazo de 3 px al 60 % en cuatro azules.
+.c8-ucd {
+  li,
+  li:last-child {
+    border: 3px solid rgb(58 78 192 / 0.6);
+    box-shadow: none;
+  }
+
+  li:nth-child(2) { border-color: rgb(35 48 117 / 0.6); }
+  li:nth-child(3) { border-color: rgb(47 98 223 / 0.6); }
+  li:nth-child(4) { border-color: rgb(107 182 238 / 0.6); }
+
+  // Diagrama de 147 px de alto: el texto empieza 12 px más abajo (y 214 del bloque).
+  @include frame-mode {
+    margin-bottom: u(12);
+  }
+}
+
+// Listas (1. Investigar… / • Claridad visual…): el texto arranca a 23 px.
+.c8-lista {
+  @include frame-mode {
+    padding-left: u(23);
+  }
+}
+
+// --- EVIDENCIA: captura del archivo de Figma (sin esquinas redondeadas) -----------------
+.c8-evidencia {
+  @include flow-mode {
+    border-radius: 12px;
+  }
+}
+
+// --- RESULTADOS EXTRA: seis pantallas ---------------------------------------------------
+// En pantallas anchas cada captura va en su sitio del Figma (dentro de un figure del
+// tamaño del frame); en móvil, cuadrícula de 2 columnas (.gallery-col).
+.c8-galeria {
+  @include frame-mode {
+    height: u(790);
+  }
+}

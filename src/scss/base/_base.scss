@@ -1,0 +1,50 @@
+// Complementa el preflight de Tailwind (no repite su reset).
+@use '../abstracts' as *;
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  background-color: rgb(var(--c-navy));
+  color: rgb(var(--c-white));
+  -webkit-text-size-adjust: 100%;
+  // La experiencia es de una sola vista: sin scroll del documento.
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+// Foco visible en todo lo interactivo.
+:where(a, button, [tabindex]:not([tabindex='-1'])) {
+  @include focus-ring;
+}
+
+::selection {
+  background: rgb(var(--c-gold));
+  color: rgb(var(--c-navy));
+}
+
+img,
+svg,
+video {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+// Sin JavaScript: las escenas se apilan y se puede hacer scroll normal.
+.no-js {
+  overflow: auto;
+
+  body {
+    height: auto;
+  }
+}

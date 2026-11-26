@@ -1,0 +1,154 @@
+// =============================================================================
+// MOTOR VISUAL DE ESCENAS
+// El JS solo pone clases (is-active / is-prev / is-next) y la variable --i
+// en cada [data-anim]. Todo el movimiento ocurre aquí.
+//
+// Por qué funciona en ambas direcciones sin código extra:
+//   · .is-next está a la derecha (+shift) y .is-prev a la izquierda (-shift).
+//   · Al avanzar, la escena nueva pasa de is-next → is-active (entra desde la
+//     derecha) y la vieja de is-active → is-prev (sale hacia la izquierda).
+//   · Al retroceder ocurre exactamente lo contrario.
+// <html data-direction="forward|backward"> queda disponible para efectos
+// específicos de una escena (por ejemplo, profundidad "hacia atrás").
+// =============================================================================
+@use '../abstracts' as *;
+
+.scenes {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  // Los gestos horizontales los maneja input.js; el navegador conserva el vertical.
+  touch-action: pan-y;
+}
+
+.scene {
+  @include cover;
+  z-index: var(--z-scene);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--scene-bg, rgb(var(--c-navy)));
+  opacity: 0;
+  visibility: hidden;
+  // La escena saliente sigue visible hasta que terminan sus elementos.
+  transition:
+    opacity var(--dur-element) var(--ease-in),
+    visibility 0s linear var(--dur-scene);
+
+  &.is-active {
+    z-index: var(--z-scene-active);
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--dur-element) var(--ease-out) var(--enter-delay),
+      visibility 0s linear 0s;
+  }
+}
+
+// Contenido de la escena alineado al "escenario" del Figma.
+.scene__stage {
+  @include stage;
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(4.5rem, 8dvh, 6rem) clamp(6rem, 18dvh, 10rem);
+}
+
+// --- Elementos animables -----------------------------------------------------
+// Uso en HTML: <h2 data-anim>…</h2>  ·  variantes: data-anim="up|fade|zoom"
+[data-anim] {
+  --ax: 1; // factor horizontal
+  --ay: 0; // factor vertical
+  --s: 1; // escala inicial
+  --side: 1; // +1 a la derecha (is-next), -1 a la izquierda (is-prev)
+
+  opacity: 0;
+  transform:
+    translate3d(calc(var(--shift) * var(--ax) * var(--side)), calc(var(--shift) * var(--ay)), 0)
+    scale(var(--s));
+  transition:
+    opacity var(--dur-element) var(--ease-in),
+    transform var(--dur-element) var(--ease-in);
+  // Salida escalonada (más corta que la entrada).
+  transition-delay: calc(var(--i, 0) * var(--stagger) * 0.5);
+  // Sin will-change: con muchas fotos, reservar una capa de GPU por elemento hacía
+  // que el navegador tardara segundos en pintarlas (sobre todo en móvil).
+}
+
+[data-anim='up'] {
+  --ax: 0;
+  --ay: 0.6;
+}
+
+[data-anim='fade'] {
+  --ax: 0;
+}
+
+[data-anim='zoom'] {
+  --ax: 0;
+  --s: 0.92;
+}
+
+.is-prev [data-anim] {
+  --side: -1;
+}
+
+.is-active [data-anim] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-element) var(--ease-out),
+    transform var(--dur-element) var(--ease-out);
+  // --hold: espera extra que puede pedir una escena (p. ej. una coreografía previa).
+  transition-delay: calc(var(--enter-delay) + var(--hold, 0ms) + var(--i, 0) * var(--stagger));
+}
+
+// Sin transición (carga inicial o reubicación al dar la vuelta).
+.is-instant,
+.is-instant [data-anim] {
+  transition: none !important;
+}
+
+// --- Movimiento reducido: solo fundidos ---------------------------------------
+@include reduced-motion {
+  [data-anim],
+  .is-active [data-anim] {
+    transform: none;
+    transition: opacity var(--dur-fade) linear;
+    transition-delay: 0s;
+  }
+
+  .scene,
+  .scene.is-active {
+    transition:
+      opacity var(--dur-fade) linear,
+      visibility 0s linear var(--dur-fade);
+  }
+
+  .scene.is-active {
+    transition-delay: 0s;
+  }
+}
+
+// --- Sin JavaScript: todo visible y apilado ----------------------------------
+.no-js {
+  .scenes {
+    height: auto;
+    overflow: visible;
+  }
+
+  .scene {
+    position: relative;
+    min-height: 100dvh;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  [data-anim] {
+    opacity: 1;
+    transform: none;
+  }
+}

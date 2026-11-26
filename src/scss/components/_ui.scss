@@ -1,0 +1,42 @@
+// Piezas pequeñas que se repiten en todas las escenas.
+@use '../abstracts' as *;
+
+// Breadcrumb arriba a la derecha: "2. DrinkDer: Gamificación…" (Ragick 15 px, sky)
+.breadcrumb {
+  position: absolute;
+  top: clamp(1.25rem, 6.3dvh, 3.125rem); // 50 px en el frame de 790
+  right: var(--space-gutter);
+  max-width: min(32rem, 70vw);
+  font-family: var(--font-display);
+  font-size: var(--fs-eyebrow);
+  line-height: 1.4;
+  color: rgb(var(--c-sky));
+  text-align: right;
+}
+
+// Marcador de posición para imágenes que todavía no entrega el cliente.
+// Uso: <div class="placeholder" style="--ratio: 482 / 271">nombre-del-asset.webp</div>
+.placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: var(--ratio, 16 / 9);
+  border: 1.5px dashed rgb(var(--c-sky) / 0.5);
+  border-radius: var(--radius-feature);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgb(var(--c-sky) / 0.06) 0 12px,
+      transparent 12px 24px
+    ),
+    rgb(var(--c-navy-mid) / 0.6);
+  color: rgb(var(--c-sky) / 0.8);
+  font-size: 0.75rem;
+  text-align: center;
+  padding: 1rem;
+}
+
+// Región para lectores de pantalla.
+.sr-live {
+  @include visually-hidden;
+}

@@ -1,0 +1,215 @@
+// =============================================================================
+// CAPÍTULO 3 — Barlleno Tickets (Figma sección «PROYECTO 3»)
+// Lo común con el capítulo 2 (arena, sombras, láminas, fundido) está en _arena.scss.
+// Movimiento copiado del video del prototipo (1:03–1:27).
+// =============================================================================
+@use '../abstracts' as *;
+
+.scene:is(
+  .scene--inicio-proyecto-3,
+  .scene--texto-proyecto-3,
+  .scene--proceso-proyecto-3,
+  .scene--resultados-proyecto-3,
+  .scene--resultados-extras-proyecto-3,
+  .scene--kiosco-proyecto-3
+) {
+  --scene-bg: var(--grad-inicio);
+}
+
+// Ilustraciones: toda la escena es arena (solo en pantallas anchas; en móvil el
+// texto sigue sobre azul para que se lea).
+.scene--ilustraciones-proyecto-3 {
+  @include frame-mode {
+    --scene-bg: #b4a293;
+  }
+}
+
+// Móvil: qué parte de la ilustración queda al centro.
+.scene--inicio-proyecto-3 { --art-c: 0.7; }
+.scene--texto-proyecto-3 { --art-c: 0.27; }
+.scene--resultados-proyecto-3 { --art-c: 0.8; }
+
+// Ticket pegado a la estrella grande: inclinado 36.87° como en el Figma.
+.ticket-mini > img {
+  rotate: 36.87deg;
+}
+
+// --- INICIO: estrellas que saltan (componente JUMPING STARS) ---------------------
+// Las 6 variantes exportadas (estrellas + sombras) apiladas. Video: cada variante se ve
+// ~0.23 s (ciclo de 1.37 s) y la siguiente entra con un fundido rápido (~0.07 s) mientras
+// la anterior sale: un instante se ven las dos, como en el prototipo.
+$salto: 1.37s;
+
+@keyframes c3-salto-fundido {
+  0% { opacity: 0; }
+  5%, 16.67% { opacity: 1; }
+  21.67%, 100% { opacity: 0; }
+}
+
+.saltos {
+  > .saltos__v {
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    animation: c3-salto-fundido $salto linear infinite;
+    animation-delay: calc((var(--k) / 6 - 1) * #{$salto});
+  }
+
+  > .saltos__v + .saltos__v {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saltos > .saltos__v { animation: none; }
+  .saltos > .saltos__v:first-child { opacity: 1; }
+}
+
+// --- INICIO → TEXTO: la arena sube a su altura nueva (Smart Animate, ~350 ms) -------
+@keyframes c3-duna-sube {
+  from { translate: 0 u(159); }
+}
+
+html[data-scene='texto-proyecto-3'][data-from='inicio-proyecto-3'] .duna--texto {
+  animation: c3-duna-sube 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+// --- KIOSCO + ESTELA: se desplazan de una escena a otra (Smart Animate) -------------
+// Cada escena trae su propia imagen de estela; al entrar, la nueva arranca con su
+// kiosco donde estaba el de la escena anterior (posición y tamaño) y viaja a su sitio
+// mientras ocurre el fundido. Kioscos medidos en el video (centro, ancho):
+//   Proceso (1300, 182) 60 px · Ilustraciones (1278, 588) 115 px · Resultados (1278, 280) 115 px
+$kiosco-dur: 0.4s;
+$kiosco-curva: cubic-bezier(0.4, 0, 0.2, 1);
+
+.estela > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.estela--proceso > img { transform-origin: 96.98% 7.6%; }
+.estela--ilustraciones > img { transform-origin: 95.66% 33.1%; }
+.estela--resultados > img { transform-origin: 95.44% 16.53%; }
+
+@keyframes c3-kiosco-de-proceso { from { translate: u(22) u(-406); scale: 0.52; } }
+@keyframes c3-kiosco-de-resultados { from { translate: 0 u(-308); } }
+@keyframes c3-kiosco-de-ilus-a-proceso { from { translate: u(-22) u(406); scale: 1.92; } }
+@keyframes c3-kiosco-de-ilus-a-resultados { from { translate: 0 u(308); } }
+
+@include frame-mode {
+  html[data-scene='ilustraciones-proyecto-3'][data-from='proceso-proyecto-3'] .estela--ilustraciones > img {
+    animation: c3-kiosco-de-proceso $kiosco-dur $kiosco-curva both;
+  }
+
+  html[data-scene='ilustraciones-proyecto-3'][data-from='resultados-proyecto-3'] .estela--ilustraciones > img {
+    animation: c3-kiosco-de-resultados $kiosco-dur $kiosco-curva both;
+  }
+
+  html[data-scene='proceso-proyecto-3'][data-from='ilustraciones-proyecto-3'] .estela--proceso > img {
+    animation: c3-kiosco-de-ilus-a-proceso $kiosco-dur $kiosco-curva both;
+  }
+
+  html[data-scene='resultados-proyecto-3'][data-from='ilustraciones-proyecto-3'] .estela--resultados > img {
+    animation: c3-kiosco-de-ilus-a-resultados $kiosco-dur $kiosco-curva both;
+  }
+}
+
+// --- RESULTADOS -------------------------------------------------------------------
+.resultado3 p + p {
+  margin-top: 0.75rem;
+
+  @include frame-mode {
+    margin-top: u(22);
+  }
+}
+
+// --- RESULTADOS EXTRA: estrella con sombrero ---------------------------------------
+.sombrero > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sombrero {
+  @include flow-mode {
+    width: min(55%, 14rem);
+    margin-inline: auto;
+  }
+}
+
+// --- KIOSCO (puente al capítulo 4) -------------------------------------------------
+.kiosco > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// --- TEXTO: la niña camina con las estrellas (componente CAMINANDO) -----------------
+// Sus dos variantes («camina estrella 1» y «2») se alternan con el mismo cambio que el
+// saludo del capítulo 4 (aprobado 26/11): cada pose 0.6 s, la nueva entra ENCIMA en 0.1 s
+// y la de abajo sigue opaca hasta que termina el fundido (nunca se ve transparente).
+$camina: 1.2s;
+
+.camina3 {
+  isolation: isolate;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &__2 {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes c3-camina-capa {
+  0%, 41.67% { opacity: 1; z-index: 2; }
+  41.68%, 50% { opacity: 1; z-index: 1; }
+  50.01%, 91.67% { opacity: 0; z-index: 3; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; z-index: 3; }
+}
+
+.scene--texto-proyecto-3 {
+  .camina3__1 { animation: c3-camina-capa $camina linear infinite; }
+  .camina3__2 { animation: c3-camina-capa $camina linear (-$camina * 0.5) infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camina3 > img { animation: none !important; }
+  .camina3__1 { opacity: 1; }
+}
+
+// --- RESULTADOS: la niña pasa de pensar a «¡ya sé!» ----------------------------------
+// Videos 24/11 y 26/11: ~1.9–2 s después de entrar cambia de pose con un fundido de ~0.2 s y se
+// queda así. PROVISIONAL: las dos poses se recortaron del video (solo había export de la
+// primera, «Frame 112»); reemplazar por las variantes exportadas de Figma (556:1124).
+.pose2 {
+  > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &__b {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes c3-pose-b { to { opacity: 1; } }
+@keyframes c3-pose-a { to { opacity: 0; } }
+
+.scene--resultados-proyecto-3.is-active .pose2 {
+  .pose2__b { animation: c3-pose-b 0.2s ease-in-out 2s forwards; }
+  .pose2__a { animation: c3-pose-a 0.2s ease-in-out 2.05s forwards; }
+}

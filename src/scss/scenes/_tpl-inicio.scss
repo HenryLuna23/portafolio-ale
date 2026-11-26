@@ -1,0 +1,38 @@
+// Plantilla: Inicio de proyecto (Figma: "INICIO - PROYECTO N", ej. 145:320)
+// Número gigante + título + subtítulo + créditos + cliente.
+@use '../abstracts' as *;
+
+.tpl-inicio {
+  --scene-bg: var(--grad-inicio);
+
+  .inicio__grid {
+    display: grid;
+    gap: 1rem 2rem;
+    align-items: center;
+
+    @include mq(md) {
+      // En Figma: número en x=113 (≈ 336 px de ancho), texto desde x=462.
+      grid-template-columns: auto 1fr;
+    }
+  }
+
+  .inicio__number {
+    font-family: var(--font-display);
+    font-size: var(--fs-hero);
+    line-height: 0.8;
+    color: rgb(var(--c-sky));
+  }
+
+  .inicio__title {
+    font-size: var(--fs-display);
+    line-height: 1;
+    color: rgb(var(--c-sky));
+  }
+
+  .inicio__subtitle {
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    line-height: 1.15;
+    color: rgb(var(--c-sky));
+  }
+}

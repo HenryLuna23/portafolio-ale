@@ -1,0 +1,111 @@
+// =============================================================================
+// FRAME — una escena exportada de Figma (1400 × 790) escalada a la pantalla.
+//
+// El frame conserva SIEMPRE su proporción (nunca se recorta el contenido):
+//   · ancho = el menor entre el ancho de la ventana y lo que permite la altura.
+//   · el sobrante se rellena con el fondo de la escena (--scene-bg).
+// Todo lo que va encima (zonas clicables, olas, personajes) se posiciona en %
+// del frame, así coincide con el Figma a cualquier tamaño.
+// =============================================================================
+@use '../abstracts' as *;
+
+$frame-w: 1400;
+$frame-h: 790;
+
+.scene {
+  display: grid;
+  place-items: center;
+  // Degradado parecido al del Figma para que las franjas laterales no corten.
+  --scene-bg: linear-gradient(180deg, rgb(var(--c-navy-deep)) 0%, rgb(var(--c-navy)) 55%, rgb(var(--c-royal)) 100%);
+}
+
+.frame {
+  --frame-w: min(100vw, calc(100dvh * #{$frame-w} / #{$frame-h}));
+
+  position: relative;
+  width: var(--frame-w);
+  aspect-ratio: #{$frame-w} / #{$frame-h};
+  overflow: hidden;
+  container-type: inline-size; // permite tamaños en cqw dentro del frame
+}
+
+.frame__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+// Marcador para los frames que todavía no están exportados.
+.frame__placeholder {
+  display: grid;
+  place-content: center;
+  gap: 0.75cqw;
+  width: 100%;
+  height: 100%;
+  padding: 4cqw;
+  border: 1.5px dashed rgb(var(--c-sky) / 0.45);
+  background:
+    repeating-linear-gradient(-45deg, rgb(var(--c-sky) / 0.05) 0 12px, transparent 12px 24px),
+    rgb(var(--c-navy) / 0.7);
+  color: rgb(var(--c-sky));
+  text-align: center;
+
+  &-name {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 3.2cqw, 2.75rem);
+    line-height: 1.1;
+  }
+
+  &-file {
+    font-size: clamp(0.625rem, 1cqw, 0.875rem);
+    opacity: 0.7;
+  }
+}
+
+// --- Índice: zonas clicables sobre cada capítulo ------------------------------
+.frame__hotspots ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hotspot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  border: 0;
+  border-radius: 1cqw;
+  background: transparent;
+  cursor: pointer;
+  // El texto existe para lectores de pantalla; visualmente manda la imagen.
+  color: transparent;
+  font-size: 0;
+  transition:
+    background-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      background: rgb(var(--c-sky) / 0.1);
+      box-shadow: inset 0 0 0 1.5px rgb(var(--c-gold) / 0.7);
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgb(var(--c-gold));
+    outline-offset: 2px;
+  }
+}
+
+// --- Animación del frame al entrar/salir --------------------------------------
+// Usa el motor de components/_scene.scss: se desplaza en la dirección del
+// avance y escala apenas, para dar sensación de profundidad.
+[data-anim='frame'] {
+  --ax: 1;
+  --s: 0.97;
+}

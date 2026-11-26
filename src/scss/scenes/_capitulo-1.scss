@@ -1,0 +1,831 @@
+@use 'sass:math';
+// =============================================================================
+// CAPÍTULO 1 — TABOT (Figma sección «PROYECTO 1»)
+// Animaciones copiadas del video del prototipo. Tiempos centralizados abajo.
+// =============================================================================
+@use '../abstracts' as *;
+
+// Tiempos medidos en el video del prototipo (8 cuadros/s):
+//   0.00 s  Inicio desaparece, el mar se queda y sube un poco
+//   0.15 s  botella pálida acostada en el agua, meciéndose
+//   1.10 s  botella con estrella: sale del agua inclinada
+//   1.45 s  botella blanca: se endereza y sube al centro; el mar baja y se va
+//   1.75 s  botella blanca quieta en el centro
+//   2.05 s  cambia a la estrella
+//   2.40 s  entran los textos
+$elev: 2200ms; // duración de la elevación (botella → estrella)
+$elev-star-at: 2020ms; // momento en que aparece la estrella
+$elev-text-at: 2450ms; // momento en que empiezan a entrar los textos (tras brillar sola la estrella)
+$scene-a: '.scene--inicio-proyecto-1';
+$scene-b: '.scene--texto-proyecto-1';
+$scene-c: '.scene--proceso-proyecto-1';
+// Inicio → Texto hacia adelante, SOLO la primera vez: se reproduce la elevación.
+// Las siguientes veces la estrella aparece directamente (como en el video).
+$elevating: "html[data-scene='texto-proyecto-1'][data-from='inicio-proyecto-1']:not([data-visited~='texto-proyecto-1'])";
+
+#{$scene-c} {
+  --scene-bg: var(--grad-proceso);
+}
+
+// En «Texto», los bloques entran por fundido en su sitio (sin deslizarse de lado).
+#{$scene-b} [data-anim] {
+  --ax: 0;
+  --ay: 0;
+}
+
+// Video: al empezar la elevación, Inicio se desvanece rápido en su sitio (~250 ms),
+// el barco se inclina al hundirse y solo queda el mar con la botella pálida.
+#{$elevating} {
+  #{$scene-a} {
+    transition-duration: 300ms !important;
+    transition-delay: 0s !important;
+    transition-timing-function: ease-out !important; // se va desde el primer cuadro, sin «tirón»
+
+    [data-anim] {
+      --ax: 0;
+      --ay: 0;
+      transition-duration: 260ms !important;
+      transition-delay: 0s !important;
+      transition-timing-function: ease-out !important;
+    }
+
+    .float--boat {
+      transform: translateY(#{u(18)}) rotate(-22deg) !important;
+    }
+  }
+
+  // Los textos de «Texto» esperan a que termine la elevación (el JS también lee --hold).
+  #{$scene-b} {
+    --hold: #{$elev-text-at};
+    --stagger: 40ms;
+  }
+}
+
+// Móvil: qué parte de la ilustración queda al centro (ver .art en _html-frame).
+#{$scene-c} { --art-c: 0.24; } // la niña pescando, a la izquierda
+.scene--resultados-proyecto-1 { --art-c: 0.55; } // barco + niña con la estrella
+
+// --- Movimiento continuo (solo en la escena activa) --------------------------
+@keyframes c1-float {
+  from {
+    transform: translateY(0) rotate(calc(var(--rot, 0deg) - var(--amp-r, 3deg)));
+  }
+  to {
+    transform: translateY(#{u(-9)}) rotate(calc(var(--rot, 0deg) + var(--amp-r, 3deg)));
+  }
+}
+
+// MAR (video del prototipo + Figma): las dos olas son instancias del componente
+// OLEAJE. Cada una cambia de forma Default → Variant2 → Variant3 con un fundido
+// corto (como «Smart animate» entre variantes). La trasera empieza en Variant3 y
+// la delantera en Default; el orden de las imágenes lo da la plantilla.
+$ola-ciclo: 3s; // ~1 s por variante (0.5 s del video + 0.5 s más, pedido 26/11)
+
+// Durante el fundido de entrada de la siguiente variante, la anterior se mantiene
+// en opacity: 1 hasta que la nueva llega al 100 %, y recién entonces baja.
+// Así el cuerpo del mar es 100 % opaco en todo momento y las crestas suben y bajan.
+@keyframes c1-ola-1 { 0%, 30% { opacity: 1; } 38%, 85% { opacity: 0; } 95%, 100% { opacity: 1; } }
+@keyframes c1-ola-2 { 0%, 20% { opacity: 0; } 30%, 63% { opacity: 1; } 71%, 100% { opacity: 0; } }
+@keyframes c1-ola-3 { 0%, 53% { opacity: 0; } 63%, 95% { opacity: 1; } 100% { opacity: 0; } }
+
+.float > * {
+  animation: c1-float var(--fd, 4s) ease-in-out var(--fdl, 0s) infinite alternate;
+  transform-origin: 50% 80%;
+}
+
+.float--boat {
+  --amp-r: 2deg;
+}
+
+.float--swing > * {
+  --amp-r: 2.5deg;
+  transform-origin: 10% 95%;
+}
+
+.float--glow > * {
+  filter: drop-shadow(0 0 1.2rem rgb(var(--c-gold) / 0.35));
+}
+
+// Las olas no necesitan capas de GPU propias para su entrada: menos memoria y sin
+// «parches» planos mientras el navegador pinta.
+.wave,
+.wave__v {
+  will-change: auto;
+}
+
+// Contraste entre las dos capas de mar (como en el video del prototipo):
+// la ola trasera es más profunda y la delantera más luminosa para marcar la silueta.
+.wave--back {
+  filter: brightness(1.08) saturate(1.1);
+}
+
+.wave--front {
+  filter: brightness(1.38) saturate(1.22);
+}
+
+.wave--swap {
+  > .wave__v {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  > .wave__v--2,
+  > .wave__v--3 {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  > .wave__v--1 { animation: c1-ola-1 $ola-ciclo ease-in-out infinite; }
+  > .wave__v--2 { animation: c1-ola-2 $ola-ciclo ease-in-out infinite; }
+  > .wave__v--3 { animation: c1-ola-3 $ola-ciclo ease-in-out infinite; }
+}
+
+// En pantallas más altas que el diseño (tablets), el mar continúa hasta el borde
+// inferior en vez de cortarse con el frame.
+@include frame-mode {
+  .scene--html .art {
+    overflow: visible;
+    overflow-x: clip;
+  }
+}
+
+// Relleno bajo la ola delantera: en pantallas más altas que el diseño el mar
+// llega hasta el borde inferior.
+.wave--front::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  height: 60vh;
+  background: #1d2c68; // color del pie de la ola (se ajusta con el filter del contenedor)
+}
+
+// Pausar todo lo que no se ve.
+.scene:not(.is-active) .art .float > *,
+.scene:not(.is-active) .art .wave__v,
+.scene:not(.is-active) .pesca__v {
+  animation-play-state: paused;
+}
+
+// --- INICIO: mar con las 3 variantes reales de OLEAJE ------------------------
+// Cada capa (detrás / delante de las botellas) muestra una variante, y la
+// siguiente aparece ENCIMA con un fundido de $ola-fundido. La anterior sigue
+// opaca debajo hasta que la nueva termina de aparecer: el mar nunca se transparenta.
+// Ciclo de 3 pasos: (pausa + fundido) × 3.
+$ola-fundido: 0.15s; // duración del fundido entre variantes (medido en el video del diseño)
+$ola-pausa: 0.75s; // tiempo que se ve cada variante: 0.25 s del diseño + 0.5 s que pidió Alejandra (26/11) → paso 0.9 s, ciclo 2.7 s
+$ola-paso: $ola-fundido + $ola-pausa;
+$ola-ciclo-inicio: $ola-paso * 3;
+
+// Porcentajes del ciclo (paso = 1/3 del ciclo).
+$p-pausa: math.div($ola-pausa, $ola-ciclo-inicio) * 100%;
+$p-paso: math.div($ola-paso, $ola-ciclo-inicio) * 100%;
+$p-entra: 100% - math.div($ola-fundido, $ola-ciclo-inicio) * 100%;
+
+// Una sola animación para las 3 imágenes; cada una arranca desfasada un paso.
+//   z-index 2: es la actual · 1: queda debajo mientras entra la siguiente · 3: está entrando
+@keyframes c1-ola-fundido {
+  0%, #{$p-pausa} { opacity: 1; z-index: 2; }
+  #{$p-pausa + 0.01%}, #{$p-paso} { opacity: 1; z-index: 1; }
+  #{$p-paso + 0.01%}, #{$p-entra} { opacity: 0; z-index: 3; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; z-index: 3; }
+}
+
+.wave-fade {
+  isolation: isolate;
+
+  > .wave-fade__v {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    opacity: 0;
+    animation: c1-ola-fundido $ola-ciclo-inicio linear infinite;
+  }
+
+  // La primera da el alto; las otras se apilan encima.
+  > .wave-fade__v--1 {
+    position: relative;
+    opacity: 1;
+  }
+
+  > .wave-fade__v--2,
+  > .wave-fade__v--3 {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  // Desfase: la 2 entra después de la 1, la 3 después de la 2.
+  > .wave-fade__v--2 { animation-delay: -($ola-paso * 2); }
+  > .wave-fade__v--3 { animation-delay: -$ola-paso; }
+}
+
+// Resto de escenas: el mismo fundido, al doble de duración (paso 0.8 s, ciclo 2.4 s).
+$ola-lento: 2;
+.wave-fade--lento {
+  > .wave-fade__v { animation-duration: $ola-ciclo-inicio * $ola-lento; }
+  > .wave-fade__v--2 { animation-delay: -($ola-paso * 2 * $ola-lento); }
+  > .wave-fade__v--3 { animation-delay: -($ola-paso * $ola-lento); }
+}
+
+// Delante de las botellas: relleno hacia abajo para tablets (pantallas más altas que el frame).
+.wave-fade--front::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  height: 60vh;
+  background: #1c2a64; // color del pie de las imágenes de OLEAJE
+}
+
+// --- INICIO: barco que se enciende -------------------------------------------
+.barco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 306 / 197;
+
+  img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: none;
+    height: auto;
+  }
+
+  &__sin-luz,
+  &__solo {
+    width: 100%;
+  }
+
+  &__luz {
+    width: 115.36%; // 353 / 306: la capa incluye el halo del farol
+  }
+
+  &__solo,
+  &__luz {
+    opacity: 0;
+  }
+}
+
+// Primera visita (video): barco apagado → la niña enciende el farol → se apaga
+// un momento → se vuelve a encender y QUEDA encendido. Solo ocurre una vez.
+#{$scene-a}.is-active:not(.is-visited) {
+  .barco__solo {
+    animation: c1-barco-solo 4s ease-in-out var(--enter-delay) both;
+  }
+
+  .barco__luz {
+    animation: c1-barco-luz 4s ease-in-out var(--enter-delay) both;
+  }
+}
+
+// Visitas siguientes: ya está encendido.
+#{$scene-a}.is-visited .barco__luz {
+  opacity: 1;
+}
+
+@keyframes c1-barco-solo {
+  0%, 4% { opacity: 0; }
+  9% { opacity: 1; }
+  15% { opacity: 0; }
+  68% { opacity: 0; }
+  73% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+
+@keyframes c1-barco-luz {
+  0%, 11% { opacity: 0; }
+  17% { opacity: 1; }
+  38% { opacity: 1; }
+  46% { opacity: 0; }
+  70% { opacity: 0; }
+  78%, 100% { opacity: 1; }
+}
+
+.inicio1__num {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: u(753);
+  line-height: 1;
+  color: rgb(var(--c-sky));
+
+  @include flow-mode {
+    display: none;
+  }
+}
+
+.inicio1__subtitle {
+  margin-top: 0.4rem;
+
+  // Video del prototipo: dos líneas, cortando después de «del». Poppins es más ancha
+  // que Ragick, así que se achica un poco para que la primera línea quepa igual.
+  @include frame-mode {
+    margin-top: u(2);
+    font-size: max(1.2rem, u(35));
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+}
+
+.inicio1__team {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  @include frame-mode {
+    gap: u(5);
+  }
+}
+
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  @include frame-mode {
+    flex-wrap: nowrap;
+    gap: u(10);
+  }
+
+  &__divider {
+    width: 1px;
+    align-self: stretch;
+    border-radius: 2px;
+    background: rgb(var(--c-white));
+
+    @include flow-mode {
+      display: none;
+    }
+  }
+}
+
+// --- PROCESO: niña pescando (3 variantes del componente PESCA) ---------------
+$pesca-ciclo: 1.2s; // 0.4 s por pose (antes 3.6 s)
+.pesca {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 432 / 368;
+
+  &__v {
+    position: absolute;
+    bottom: 0;
+    max-width: none;
+    height: auto;
+  }
+
+  // Alineadas por el barco (medido sobre los exports @3x).
+  &__v--1 { left: 0; width: 100%; animation: c1-pesca-1 $pesca-ciclo steps(1, end) infinite; }
+  &__v--2 { left: -9.63%; width: 109.72%; animation: c1-pesca-2 $pesca-ciclo steps(1, end) infinite; }
+  &__v--3 { left: -9.07%; width: 109.03%; animation: c1-pesca-3 $pesca-ciclo steps(1, end) infinite; }
+}
+
+@keyframes c1-pesca-1 { 0% { opacity: 1; } 33.3% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes c1-pesca-2 { 0% { opacity: 0; } 33.3% { opacity: 1; } 66.6% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes c1-pesca-3 { 0% { opacity: 0; } 66.6% { opacity: 1; } 100% { opacity: 1; } }
+
+
+// Móvil: el QR no necesita ocupar todo el ancho.
+@include flow-mode {
+  .fx-qr {
+    width: min(11rem, 50vw);
+  }
+}
+
+// --- RESULTADOS: estrellas en las esquinas del QR (capa de texto, delante) -------
+.qr-star {
+  z-index: 2;
+  pointer-events: none;
+
+  @include flow-mode {
+    display: none; // en móvil el QR va en la columna de contenido
+  }
+}
+
+// --- SEGUNDOS RESULTADOS: celular = marco (CEL) encima de la pantalla (CHAT 1) ---
+.cel {
+  position: relative;
+  margin: 0;
+
+  // Móvil: caja con la proporción del celular; pantalla y marco superpuestos.
+  @include flow-mode {
+    width: min(100%, calc(55dvh * 349 / 595));
+    aspect-ratio: 349 / 595;
+    margin-inline: auto;
+
+    > .cel__pantalla {
+      position: absolute;
+      left: 4.87%; // 17 / 349
+      top: 7.73%; // 46 / 595
+      width: 90.26%; // 315 / 349
+      height: 88.57%; // 527 / 595
+      aspect-ratio: auto;
+      max-height: none;
+    }
+
+    > .cel__marco {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-height: none;
+    }
+  }
+}
+
+.cel__pantalla {
+  border-radius: 6% / 3.5%;
+}
+
+.cel__marco {
+  pointer-events: none;
+}
+
+// =============================================================================
+// CAPA PERSISTENTE: estrella compartida + elevación
+// =============================================================================
+.props {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.props__frame {
+  position: relative;
+  width: min(100vw, calc(100dvh * 1400 / 790));
+  aspect-ratio: 1400 / 790;
+  container-type: inline-size;
+}
+
+// --- Estrella ---------------------------------------------------------------
+// Origen arriba a la izquierda del frame; se mueve SOLO con transform.
+.props__star {
+  --sx: #{u(700)};
+  --sy: #{u(395)};
+  --ss: 0.5;
+
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: u(430);
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(var(--ss));
+  transition:
+    transform 1000ms var(--ease-out),
+    opacity 450ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+html[data-scene='texto-proyecto-1'] .props__star {
+  --ss: 1;
+  opacity: 1;
+}
+
+html[data-scene='proceso-proyecto-1'] .props__star {
+  --sx: #{u(1085)};
+  --sy: #{u(235)};
+  --ss: 0.3;
+  opacity: 1;
+}
+
+// Video (10 → 11): la estrella se encoge y vuela arriba a la derecha girando, rápido
+// (~450 ms), mientras «Texto» se funde y entra «User Centered Design».
+$star-a-proceso: 450ms;
+
+@include frame-mode {
+  html[data-scene='proceso-proyecto-1'][data-from='texto-proyecto-1'] .props__star {
+    animation: c1-star-a-proceso $star-a-proceso cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+}
+
+@keyframes c1-star-a-proceso {
+  from { opacity: 1; transform: translate(#{u(700)}, #{u(395)}) translate(-50%, -50%) scale(1) rotate(0deg); }
+  to { opacity: 1; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(var(--ss)) rotate(-72deg); }
+}
+
+// Mientras la estrella vuela, «Texto» se va al mismo tiempo (antes se quedaba quieto
+// casi medio segundo con curva ease-in y la estrella parecía irse sola).
+// (El fondo de la escena sigue con su fundido normal para que no se vea un hueco.)
+html[data-scene='proceso-proyecto-1'][data-from='texto-proyecto-1'] #{$scene-b} [data-anim] {
+  transition:
+    opacity 420ms cubic-bezier(0.4, 0, 0.6, 1),
+    transform 420ms cubic-bezier(0.4, 0, 0.6, 1);
+  transition-delay: 0s;
+}
+
+// Resultados (ARREBATO, video): la estrella está arriba a la derecha con la niña
+// enganchada a su caña; tira de ella y se la lleva volando fuera de la escena.
+$arrebato: 2600ms;
+$arrebato-delay: 700ms; // primero entra la escena con la niña en el barco
+
+html[data-scene='resultados-proyecto-1'] .props__star {
+  --sx: #{u(1144)}; // punta de la caña de SALIDA (724 + 420, 261)
+  --sy: #{u(261)};
+  --ss: 0.26;
+  animation: c1-star-arrebato $arrebato ease-in-out $arrebato-delay both;
+}
+
+@keyframes c1-star-arrebato {
+  0% { opacity: 0; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(0.26); }
+  15% { opacity: 1; }
+  42% { opacity: 1; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(0.26) rotate(-10deg); }
+  52% { transform: translate(calc(var(--sx) + #{u(12)}), calc(var(--sy) - #{u(6)})) translate(-50%, -50%) scale(0.26) rotate(12deg); }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--sx) + #{u(430)}), calc(var(--sy) - #{u(170)})) translate(-50%, -50%) scale(0.26) rotate(280deg);
+  }
+}
+
+.arrebato {
+  opacity: 0;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-origin: 13% 80%; // la niña
+  }
+}
+
+#{'.scene--resultados-proyecto-1'}.is-active .arrebato {
+  animation: c1-arrebato $arrebato ease-in-out $arrebato-delay both;
+}
+
+@keyframes c1-arrebato {
+  0% { opacity: 0; transform: none; }
+  15% { opacity: 1; transform: none; }
+  42% { opacity: 1; transform: none; }
+  55% { opacity: 1; transform: translate(#{u(20)}, #{u(-45)}) rotate(-4deg); }
+  100% { opacity: 0; transform: translate(#{u(440)}, #{u(-170)}) rotate(6deg) scale(0.85); }
+}
+
+// En móvil el texto ocupa la pantalla: la estrella solo se ve durante la elevación.
+@include flow-mode {
+  html[data-scene='texto-proyecto-1'] .props__star,
+  html[data-scene='proceso-proyecto-1'] .props__star,
+  html[data-scene='resultados-proyecto-1'] .props__star {
+    opacity: 0;
+    animation: none;
+  }
+}
+
+// La botella blanca «gira» y se convierte en la estrella (video, 2.13 s): la estrella
+// entra girando desde un poco más pequeña y se asienta con un leve rebote.
+@keyframes c1-star-birth {
+  from {
+    opacity: 0;
+    transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(0.72) rotate(-50deg);
+  }
+  45% { opacity: 1; }
+  to {
+    opacity: 1;
+    transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes c1-star-birth-flow {
+  from { opacity: 0; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(0.85); }
+  25% { opacity: 1; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(1); }
+  75% { opacity: 1; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(0.95); }
+}
+
+#{$elevating} .props__star {
+  animation: c1-star-birth 340ms cubic-bezier(0.2, 0.8, 0.3, 1.12) $elev-star-at both;
+
+  @include flow-mode {
+    animation: c1-star-birth-flow 1200ms var(--ease-out) $elev-star-at both;
+  }
+}
+
+// --- Elevación: botella que sube, brilla, se vuelve blanca y es estrella -------
+.elev {
+  position: absolute;
+  left: u(700);
+  top: u(395);
+}
+
+.elev__img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: u(430);
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+.elev__img--plain {
+  width: u(250);
+}
+
+.elev__waves {
+  position: absolute;
+  left: u(-700);
+  top: u(192); // 587 - 395: misma altura que las olas de «Inicio»
+  width: u(1400);
+  opacity: 0;
+  container-type: inline-size; // dentro, u() vuelve a contar sobre 1400
+
+  @include flow-mode {
+    // En móvil las olas de «Inicio» están al pie de la pantalla, con el ancho del
+    // arte agrandado (--art-w). .elev está en el centro, así que el pie queda 50dvh abajo.
+    left: calc(var(--art-w) / -2);
+    top: calc(50dvh - var(--art-w) * 203 / 1400);
+    width: var(--art-w);
+  }
+}
+
+.elev__wave {
+  position: absolute;
+  left: 0;
+  width: u(1413);
+
+  &--back {
+    top: 0;
+    z-index: 1;
+  }
+
+  &--front {
+    top: u(101); // 688 - 587
+    z-index: 3;
+  }
+}
+
+// --- La botella: una sola pieza que viaja --------------------------------------
+// Coordenadas dentro de .elev__waves (1400 de ancho). El centro de la pantalla está
+// en (700, --cy). Las 3 imágenes son la misma botella inclinada: se alinean por el
+// cuerpo (medido en los PNG) y solo se funden entre sí, sin saltos de posición.
+.elev__waves {
+  --cy: #{u(-192)}; // 395 - 587
+
+  @include flow-mode {
+    --cy: calc(var(--art-w) * 203 / 1400 - 50dvh);
+    --bs-end: calc(1 / var(--art-k)); // al centro llega del tamaño de la estrella
+  }
+}
+
+.elev__px,
+.elev__py,
+.elev__bottle {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.elev__px {
+  z-index: 2; // entre la ola de atrás (1) y la de adelante (3)
+  transform: translateX(#{u(664)});
+}
+
+.elev__py {
+  transform: translateY(#{u(117)});
+}
+
+.elev__bottle {
+  opacity: 0;
+  transform: rotate(0deg) scale(0.505);
+}
+
+.elev__b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  height: auto;
+  opacity: 0;
+}
+
+// star-bottle: 374×346, cuerpo centrado en (-4, +5) px del centro → ×1.1555
+.elev__b--mar {
+  width: u(432);
+  transform: translate(-50%, -50%) translate(#{u(4.6)}, #{u(-5.8)});
+  filter: brightness(1.45) saturate(0.6); // celeste pálido mientras flota
+}
+
+// botella-estrella / botella-blanca: 920×920, cuerpo en (-10, -22.5) px → ×430/920
+.elev__b--glow,
+.elev__b--white {
+  width: u(430);
+  transform: translate(-50%, -50%) translate(#{u(4.7)}, #{u(10.5)});
+}
+
+.elev__b--glow {
+  filter: brightness(1.35);
+}
+
+#{$elevating} {
+  .elev__waves {
+    animation: c1-elev-on $elev linear both;
+  }
+
+  .elev__wave {
+    animation: c1-elev-waves $elev linear both;
+  }
+
+  .elev__px { animation: c1-elev-x $elev linear both; }
+  .elev__py { animation: c1-elev-y $elev linear both; }
+  .elev__bottle { animation: c1-elev-bottle $elev linear both; }
+  .elev__b--mar { animation: c1-elev-mar $elev linear both; }
+  .elev__b--glow { animation: c1-elev-glow $elev linear both; }
+  .elev__b--white { animation: c1-elev-white $elev linear both; }
+}
+
+// Tiempos medidos en el video (sobre 2.2 s):
+//   0–50 %  la botella flota (cuello y hombros fuera del agua)
+//  50–80 %  sale del agua y sube al centro en un solo movimiento, enderezándose
+//  66–82 %  el mar baja y se desvanece
+//  80–92 %  botella blanca quieta en el centro → 92 % nace la estrella
+@keyframes c1-elev-on {
+  0%, 100% { opacity: 1; }
+}
+
+@keyframes c1-elev-waves {
+  0%, 66% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  84%, 100% { opacity: 0; transform: translateY(40%); }
+}
+
+@keyframes c1-elev-x {
+  0%, 50% { transform: translateX(#{u(664)}); animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); }
+  80%, 100% { transform: translateX(#{u(700)}); }
+}
+
+@keyframes c1-elev-y {
+  0% { transform: translateY(#{u(122)}); animation-timing-function: cubic-bezier(0.25, 0.1, 0.4, 1); }
+  22% { transform: translateY(#{u(113)}); animation-timing-function: ease-in-out; }
+  38% { transform: translateY(#{u(119)}); animation-timing-function: ease-in-out; }
+  50% { transform: translateY(#{u(116)}); animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1); }
+  80%, 100% { transform: translateY(var(--cy)); }
+}
+
+@keyframes c1-elev-bottle {
+  0% { opacity: 0; transform: rotate(-4deg) scale(0.505); animation-timing-function: ease-out; }
+  7% { opacity: 1; transform: rotate(-3deg) scale(0.505); animation-timing-function: ease-in-out; }
+  28% { opacity: 1; transform: rotate(2deg) scale(0.505); animation-timing-function: ease-in-out; }
+  50% { opacity: 1; transform: rotate(-1deg) scale(0.505); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  80%, 100% { opacity: 1; transform: rotate(35deg) scale(var(--bs-end, 1)); }
+}
+
+@keyframes c1-elev-mar {
+  0%, 56% { opacity: 1; animation-timing-function: ease-in-out; }
+  64%, 100% { opacity: 0; }
+}
+
+@keyframes c1-elev-glow {
+  0%, 54% { opacity: 0; animation-timing-function: ease-in-out; }
+  62%, 70% { opacity: 1; animation-timing-function: ease-in-out; }
+  80%, 100% { opacity: 0; }
+}
+
+@keyframes c1-elev-white {
+  0%, 62% { opacity: 0; animation-timing-function: ease-in-out; }
+  80%, 91% { opacity: 1; animation-timing-function: ease-in; }
+  97%, 100% { opacity: 0; }
+}
+
+// --- Movimiento reducido: sin bucles ni elevación, solo fundidos ------------------
+@include reduced-motion {
+  .scene--html .art *,
+  .props * {
+    animation: none !important;
+  }
+
+  .barco__luz,
+  #{$scene-a} .barco__luz,
+  .pesca__v--1 {
+    opacity: 1;
+  }
+
+  .barco__solo,
+  .pesca__v--2,
+  .pesca__v--3,
+  .wave__v--2,
+  .wave__v--3,
+  .arrebato {
+    opacity: 0;
+  }
+
+  .wave__v--1 {
+    opacity: 1;
+  }
+
+  .props__star {
+    transition: opacity var(--dur-fade) linear;
+  }
+
+  #{$elevating} #{$scene-b} {
+    --hold: 0ms;
+  }
+}

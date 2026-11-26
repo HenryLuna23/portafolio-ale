@@ -1,0 +1,539 @@
+// =============================================================================
+// ESCENAS EN HTML (texto real, no imagen) — sistema de maquetación.
+//
+// Las plantillas (src/js/templates/) escriben las medidas del Figma en px del
+// frame de 1400 × 790 como variables: style="--x:462;--y:186;--w:795".
+//
+// Dos modos:
+//   · MODO FRAME (pantallas anchas): todo se posiciona en absoluto dentro de un
+//     frame que conserva la proporción del Figma. 1 px de Figma = 100cqw / 1400.
+//   · MODO FLUJO (móvil y pantallas verticales): el texto se apila con tamaños
+//     legibles y la escena se puede desplazar; el arte queda como franja abajo.
+//
+// Estructura de una escena HTML:
+//   <section class="scene scene--html">
+//     <div class="art">  …ilustraciones (.deco), olas…  </div>   ← detrás
+//     <div class="frame frame--html">  …textos (.fx)…  </div>    ← delante
+//   </section>
+// =============================================================================
+@use '../abstracts' as *;
+
+.scene--html {
+  --scene-bg: var(--grad-texto);
+  --frame-w: min(100vw, calc(100dvh * 1400 / 790));
+}
+
+// --- Capa de arte (ilustraciones decorativas) --------------------------------
+// Móvil: la ilustración se agranda (--art-k veces el ancho de la pantalla) para que
+// barcos y personajes no queden diminutos; --art-c (0–1) dice qué parte del dibujo
+// queda centrada. Se recorta por los lados, nunca deja huecos.
+@include flow-mode {
+  :root {
+    --art-k: 1.7;
+    --art-w: calc(var(--art-k) * 100vw);
+
+    @media (min-width: 480px) { --art-k: 1.35; }
+    @media (min-width: 640px) { --art-k: 1; }
+  }
+}
+
+.scene--html .art {
+  position: absolute;
+  left: clamp(calc(100vw - var(--art-w)), calc(50vw - var(--art-c, 0.5) * var(--art-w)), 0px);
+  width: var(--art-w);
+  bottom: 0;
+  z-index: 0;
+  aspect-ratio: 1400 / 790;
+  container-type: inline-size;
+  overflow: hidden;
+  pointer-events: none;
+
+  @include frame-mode {
+    position: relative;
+    inset: auto;
+    left: auto;
+    grid-area: 1 / 1;
+    width: var(--frame-w);
+  }
+}
+
+// Ilustración posicionada con las medidas del Figma (en los dos modos).
+.deco {
+  position: absolute;
+  left: u(var(--x));
+  top: u(var(--y));
+  width: u(var(--w));
+
+  > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+// --- Capa de texto -------------------------------------------------------------
+.scene--html .frame--html {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  // Centrado vertical en móvil/tablet; si el texto no cabe, empieza arriba y se desplaza.
+  justify-content: safe center;
+  // Móvil: el texto se desvanece antes de llegar a las flechas de navegación.
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 7.5rem), transparent calc(100% - 4rem));
+  gap: 1.75rem;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  // En tablets el texto no se estira a todo el ancho (líneas de lectura cómodas).
+  padding: 4.5rem max(var(--space-gutter), (100% - 40rem) / 2) 10rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include frame-mode {
+    mask-image: none;
+    display: block;
+    align-self: center;
+    width: var(--frame-w);
+    height: auto;
+    aspect-ratio: 1400 / 790;
+    overflow: hidden;
+    padding: 0;
+  }
+}
+
+// Bloque posicionado con las medidas del Figma (solo en modo frame).
+.fx {
+  position: relative;
+  margin: 0;
+
+  @include frame-mode {
+    position: absolute;
+    left: u(var(--x));
+    top: u(var(--y));
+    width: u(var(--w));
+
+    &[style*='--h:'] {
+      height: u(var(--h));
+    }
+  }
+}
+
+.only-flow {
+  @include frame-mode {
+    display: none !important;
+  }
+}
+
+.only-frame {
+  @include flow-mode {
+    display: none !important;
+  }
+}
+
+// --- Tipografía de escena -----------------------------------------------------
+// Ragick (display) aún no está en el proyecto: el respaldo es Poppins Bold.
+// font-synthesis: none evita una «negrita falsa» cuando llegue Ragick (un solo peso).
+%display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-synthesis: none;
+  color: rgb(var(--c-sky));
+  letter-spacing: -0.01em;
+}
+
+.tx-display {
+  @extend %display;
+  font-size: var(--fs-display);
+  line-height: 1;
+
+  @include frame-mode {
+    font-size: max(2.5rem, u(110));
+  }
+}
+
+.tx-h2 {
+  @extend %display;
+  font-size: var(--fs-h2);
+  line-height: 1.05;
+
+  @include frame-mode {
+    font-size: max(1.4rem, u(42));
+  }
+}
+
+.tx-eyebrow {
+  @extend %display;
+  font-size: var(--fs-eyebrow);
+  line-height: 1.4;
+
+  @include frame-mode {
+    font-size: max(0.75rem, u(15));
+  }
+}
+
+.tx-body {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: rgb(var(--c-white));
+
+  @include frame-mode {
+    font-size: max(0.72rem, u(15));
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.tx-justify {
+  hyphens: auto;
+
+  @include frame-mode {
+    text-align: justify;
+  }
+}
+
+// Bloque «Contexto / El reto / Usuario…»: título + texto con 12 px entre ambos.
+.block-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  @include frame-mode {
+    gap: u(12);
+  }
+}
+
+// Cita destacada al final de un bloque (Resultado).
+.block-text__quote {
+  margin-top: 0.75em;
+  font-style: italic;
+}
+
+.bullets {
+  margin-top: 0.15em;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.steps {
+  padding-left: 1.25em;
+  list-style: decimal;
+
+  li::marker {
+    font-weight: 700;
+  }
+}
+
+.breadcrumb-fx {
+  text-align: left;
+
+  // Anclado al borde derecho del Figma (x 1362) y en una sola línea.
+  @include frame-mode {
+    left: auto;
+    right: u(38);
+    width: max-content;
+    max-width: u(900);
+    white-space: nowrap;
+    text-align: right;
+  }
+}
+
+// Diagrama de círculos (UCD / Design Thinking): 135 px, desplazados 100 px.
+.ucd-fx {
+  // Móvil: los 4 círculos (solapados 26 %) llenan el ancho disponible.
+  --size: min(7.5rem, calc((100vw - 2 * var(--space-gutter)) / 3.25));
+
+  display: flex;
+  margin: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+
+  @include frame-mode {
+    --size: #{u(135)};
+    margin: 0;
+  }
+
+  li {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--size);
+    aspect-ratio: 1;
+    padding: calc(var(--size) * 0.08);
+    border: 1.5px solid rgb(var(--c-sky) / 0.75);
+    border-radius: 9999px;
+    font-size: calc(var(--size) * 0.094);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-align: center;
+    color: rgb(var(--c-white));
+
+    @include frame-mode {
+      padding: calc(var(--size) * 0.14);
+      font-size: max(0.55rem, u(10));
+    }
+
+    & + li {
+      margin-left: calc(var(--size) * -0.26); // 35 / 135
+    }
+
+    &:last-child {
+      box-shadow: inset 0 0 0 3px rgb(var(--c-navy) / 0.6), inset 0 0 0 4.5px rgb(var(--c-sky) / 0.75);
+    }
+  }
+}
+
+// --- Marcador de imagen pendiente --------------------------------------------
+.ph {
+  display: grid;
+  place-content: center;
+  gap: 0.35rem;
+  // En móvil las imágenes no ocupan más de la mitad de la pantalla.
+  width: min(100%, calc(50dvh * var(--r, 1.6)));
+  margin-inline: auto;
+  aspect-ratio: var(--r, 16 / 10);
+  padding: 0.75rem;
+  border: 1.5px dashed rgb(var(--c-sky) / 0.55);
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(-45deg, rgb(var(--c-sky) / 0.06) 0 10px, transparent 10px 20px),
+    rgb(var(--c-navy) / 0.55);
+  color: rgb(var(--c-sky));
+  text-align: center;
+
+  @include frame-mode {
+    width: u(var(--w));
+    margin-inline: 0;
+    aspect-ratio: auto;
+    padding: u(10);
+    border-radius: u(14);
+  }
+
+  &__name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+
+    @include frame-mode {
+      font-size: max(0.6rem, u(13));
+    }
+  }
+
+  &__file {
+    font-size: 0.625rem;
+    line-height: 1.3;
+    opacity: 0.75;
+    word-break: break-word;
+
+    @include frame-mode {
+      font-size: max(0.5rem, u(10));
+    }
+  }
+
+  &--device {
+    border-radius: 28px;
+
+    @include frame-mode {
+      border-radius: u(40);
+    }
+  }
+}
+
+// Fotografía o captura real posicionada con las medidas del Figma.
+.fx-photo {
+  display: block;
+  // Móvil: tamaño reservado desde antes de cargar (proporción del Figma, --r),
+  // como máximo la mitad del alto de la pantalla.
+  width: min(100%, calc(50dvh * var(--r, 1)));
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: var(--r, auto);
+  margin-inline: auto;
+
+  @include frame-mode {
+    width: u(var(--w));
+    max-width: none;
+    max-height: none;
+    margin-inline: 0;
+  }
+}
+
+// Columna de galería (imágenes apiladas + pie).
+.gallery-col,
+.device {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+
+  @include frame-mode {
+    display: block;
+    width: u(var(--w));
+  }
+
+  figcaption {
+    text-align: center;
+
+    @include frame-mode {
+      position: absolute;
+      left: 0;
+      width: 100%;
+    }
+  }
+}
+
+// Galería en móvil: cuadrícula de 2 columnas por grupo (en vez de una columna
+// larguísima con fotos a todo el ancho). Fotos recortadas a su proporción del Figma.
+.gallery-col {
+  @include flow-mode {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+
+    > .fx-photo {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      aspect-ratio: var(--r);
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    // Una sola foto en el grupo: centrada y más grande.
+    > .fx-photo:only-of-type {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: min(100%, calc(42dvh * var(--r)));
+    }
+
+    // La última de un grupo impar: centrada, del alto de una fila.
+    > .fx-photo:nth-of-type(odd):last-of-type:not(:only-of-type) {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: min(100%, calc(24dvh * var(--r)));
+    }
+
+    > figcaption {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.gallery-col__caption {
+  @include frame-mode {
+    top: u(var(--cy));
+  }
+}
+
+.device__caption {
+  @include frame-mode {
+    top: u(610);
+  }
+}
+
+// Etiqueta con ícono (estrella-botella + píldora de texto).
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  @include frame-mode {
+    display: block;
+    height: u(97);
+  }
+
+  &__icon {
+    position: relative;
+    z-index: 1;
+    width: 3.5rem;
+    height: auto;
+
+    @include frame-mode {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: u(97);
+    }
+  }
+
+  &__text {
+    display: inline-flex;
+    align-items: center;
+    margin-left: -1.75rem;
+    padding: 0.5rem 1.25rem 0.5rem 2.25rem;
+    border-radius: 9999px;
+    background: rgb(var(--c-blue));
+    box-shadow: 0 6px 18px rgb(var(--c-navy) / 0.45);
+    color: rgb(var(--c-white));
+    font-weight: 700;
+    font-size: 1rem;
+
+    @include frame-mode {
+      position: absolute;
+      left: u(46);
+      top: u(35);
+      width: u(276);
+      height: u(45);
+      margin: 0;
+      padding: 0 0 0 u(55);
+      font-size: max(0.8rem, u(20));
+    }
+  }
+}
+
+// --- Variantes de entrada/salida extra -----------------------------------------
+// «sink»: se hunde al salir y emerge al entrar (objetos en el mar).
+[data-anim='sink'] {
+  --ax: 0;
+  --ay: 1;
+}
+
+// Las etiquetas siempre por encima de las imágenes que acompañan.
+.tag {
+  position: relative;
+  z-index: 2;
+
+  @include frame-mode {
+    position: absolute;
+  }
+}
+
+// Tablets en vertical: texto un poco más grande (se leen a más distancia que un móvil).
+@include flow-mode {
+  @media (min-width: 640px) {
+    .scene--html {
+      --fs-body: 1.0625rem;
+      --fs-eyebrow: 1rem;
+    }
+  }
+}
+
+// Móvil en horizontal (pantalla muy baja): el texto empieza arriba, con menos aire,
+// para que se lea más antes de llegar al mar.
+@include flow-mode {
+  @media (orientation: landscape) and (max-height: 500px) {
+    .scene--html .frame--html {
+      justify-content: flex-start;
+      padding-top: 2.5rem;
+      gap: 1.25rem;
+    }
+  }
+}

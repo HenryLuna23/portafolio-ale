@@ -1,0 +1,603 @@
+// =============================================================================
+// CAPÍTULO 4 — MIRA: Wanted Design, NY (Figma sección «PROYECTO 4»)
+// Lo común (arena, sombras, pasos, fundido entre escenas) está en _arena.scss.
+// Movimiento copiado del video del prototipo (1:18–1:51); los tiempos de cada
+// animación están medidos desde que empieza el fundido de entrada de la escena.
+// =============================================================================
+@use '../abstracts' as *;
+
+// Fondo: Inicio, Texto y Metodología con el degradado común de los capítulos
+// (_arena.scss); el resto con el de «Proceso» (azul parejo hasta la mitad, como el video).
+.scene:is(
+  .scene--proceso-proyecto-4,
+  .scene--proceso-parte-2-proyecto-4,
+  .scene--resultados-proyecto-4,
+  .scene--resultados-extra-proyecto-4
+) {
+  --scene-bg: var(--grad-proceso);
+}
+
+// Móvil: qué parte de la ilustración queda al centro.
+.scene--inicio-proyecto-4 { --art-c: 0.3; }
+.scene--texto-proyecto-4 { --art-c: 0.5; }
+.scene--metodologia-proyecto-4 { --art-c: 0.42; }
+
+// --- INICIO ----------------------------------------------------------------------
+.c4-subtitulo {
+  margin-top: 0.4rem;
+
+  @include frame-mode {
+    margin-top: u(4);
+  }
+}
+
+.c4-cliente {
+  @include frame-mode {
+    white-space: nowrap;
+  }
+}
+
+// Equipo (Figma «Frame 1»): 4 columnas de 201/149/204/204 px separadas por líneas de
+// 53 px centradas; «Tanja Morales» (2 líneas) queda centrada en la altura.
+.c4-team {
+  margin-top: 0.4rem;
+  align-items: center;
+
+  @include frame-mode {
+    margin-top: u(5);
+
+    > p {
+      flex: none;
+      width: u(var(--cw));
+    }
+
+    .team__divider {
+      align-self: center;
+      height: u(53);
+    }
+  }
+}
+
+// Frame 114: la niña saluda alternando sus dos variantes. Cada pose se queda 0.6 s y la
+// siguiente entra ENCIMA con un fundido corto (0.1 s) mientras la anterior sigue opaca
+// debajo; recién al terminar el fundido la de abajo se apaga. Así nunca se ve transparente
+// (con el fundido cruzado, a mitad del cambio las dos quedaban a medias). Ciclo de 1.2 s.
+$saluda-ciclo: 1.2s;
+
+.c4-saluda {
+  isolation: isolate;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: c4-saluda-fundido $saluda-ciclo linear infinite;
+  }
+
+  &__b {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation-delay: -$saluda-ciclo * 0.5 !important;
+  }
+}
+
+// Dos capas (paso = 50 % del ciclo): 0–41.67 % es la actual; 41.67–50 % queda debajo,
+// opaca, mientras entra la otra; 50–91.67 % apagada; 91.67–100 % entra encima.
+@keyframes c4-saluda-fundido {
+  0%, 41.67% { opacity: 1; z-index: 2; }
+  41.68%, 50% { opacity: 1; z-index: 1; }
+  50.01%, 91.67% { opacity: 0; z-index: 3; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; z-index: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c4-saluda > img { animation: none; }
+  .c4-saluda > .c4-saluda__a { opacity: 1; }
+}
+
+// --- Entrada desde el capítulo 3: el kiosco en primer plano --------------------------
+// Video 1:16–1:20: el kiosco se queda ~2.6 s y la escena se funde (0.3 s) al Inicio de
+// MIRA, sin tocar ninguna tecla. Solo cuando se llega desde «Resultados extras» del cap. 3.
+.c4-kiosco-intro {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  background: var(--grad-inicio);
+  pointer-events: none;
+
+  &__frame {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: var(--frame-w, 100vw);
+    aspect-ratio: 1400 / 790;
+    translate: -50% 0;
+    container-type: inline-size;
+
+    @include frame-mode {
+      top: 50%;
+      bottom: auto;
+      translate: -50% -50%;
+    }
+  }
+}
+
+// Frame 113: el kiosco («image 76») queda fijo y opaco; delante, las dos estrellas alternan
+// sus 2 poses con el fundido del mar: cada pose se ve 0.45 s y la otra aparece ENCIMA en
+// 0.15 s mientras la anterior sigue opaca debajo; recién entonces la de abajo se apaga.
+// Así no se transparentan (ciclo de 1.2 s).
+$kiosco-ciclo: 1.2s;
+
+.c4-kiosco > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.c4-kiosco-estrellas {
+  isolation: isolate;
+
+  > .c4-kiosco-estrellas__v {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: c4-kiosco-estrellas $kiosco-ciclo linear infinite;
+  }
+
+  > .c4-kiosco-estrellas__v--b {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    animation-delay: -$kiosco-ciclo * 0.5;
+  }
+}
+
+// Dos capas (paso = 50 % del ciclo): 0–37.5 % es la actual; 37.5–50 % queda debajo
+// mientras entra la otra; 50–87.5 % apagada; 87.5–100 % entra encima.
+@keyframes c4-kiosco-estrellas {
+  0%, 37.5% { opacity: 1; z-index: 2; }
+  37.51%, 50% { opacity: 1; z-index: 1; }
+  50.01%, 87.5% { opacity: 0; z-index: 3; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; z-index: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c4-kiosco-estrellas > .c4-kiosco-estrellas__v { animation: none; }
+}
+
+// Ticket: con la pose A (Default) está girado 48° y con la B (Variant4) sube 33 px y gira
+// 62°. Se desplaza en los mismos momentos en que cambian las estrellas (0.45–0.6 s y
+// 1.05–1.2 s del ciclo).
+.c4-kiosco-ticket {
+  rotate: -48deg;
+  animation: c4-kiosco-ticket $kiosco-ciclo infinite;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+@keyframes c4-kiosco-ticket {
+  0%, 37.5% { translate: 0 0; rotate: -48deg; animation-timing-function: ease-in-out; }
+  50%, 87.5% { translate: u(-1.5) u(-33); rotate: -62deg; animation-timing-function: ease-in-out; }
+  100% { translate: 0 0; rotate: -48deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c4-kiosco-ticket { animation: none; }
+}
+
+@keyframes c4-kiosco-sale {
+  to { opacity: 0; visibility: hidden; }
+}
+
+html[data-scene='inicio-proyecto-4'][data-from='resultados-extras-proyecto-3'] .c4-kiosco-intro {
+  display: block;
+  animation: c4-kiosco-sale 0.3s ease-in-out 2.6s forwards;
+}
+
+// --- TEXTO -----------------------------------------------------------------------
+// «El reto» va en dos párrafos con una línea en blanco entre ellos (Figma: 219 px).
+.c4-reto p + p {
+  margin-top: 0.5rem;
+
+  @include frame-mode {
+    margin-top: u(10.5);
+  }
+}
+
+// --- METODOLOGÍA -----------------------------------------------------------------
+.c4-centro {
+  text-align: center;
+}
+
+.c4-proceso-diseno {
+  text-align: center;
+
+  @include flow-mode {
+    align-items: center;
+  }
+}
+
+// Cinco círculos de 135 px cada 100 px (Figma «USER CENTERED DESIGN»): el 2.º y el 4.º
+// con el trazo más claro, como en el video. Rótulos en negrita de ~15 px.
+.c4-ucd {
+  --size: min(7.5rem, calc((100vw - 2 * var(--space-gutter)) / 4));
+
+  justify-content: center;
+
+  @include frame-mode {
+    --size: #{u(135)};
+  }
+
+  li {
+    padding: calc(var(--size) * 0.06);
+    font-size: calc(var(--size) * 0.11);
+
+    @include frame-mode {
+      padding: u(6);
+      font-size: max(0.6rem, u(15));
+    }
+
+    &,
+    &:last-child {
+      border: 2px solid rgb(var(--c-blue) / 0.6);
+      box-shadow: none;
+
+      @include frame-mode {
+        border-width: u(3);
+      }
+    }
+
+    &:nth-child(even) {
+      border-color: rgb(var(--c-sky) / 0.7);
+    }
+  }
+}
+
+// Fila de estrellas (ASOMO / FILA DE ESTRELLAS). Camina DESDE QUE EMPIEZA la escena y no
+// para: cada 0.85 s la fila avanza un salto (~54 px) y cada estrella cambia de forma,
+// doblada («fila estrellas cami») ↔ erguida («image 80»). Cambios secos, sin fundidos.
+// A los 1.91 s entra la niña desde la izquierda (0.4 s) y se queda QUIETA detrás de la fila.
+$fila-paso: 0.85s;
+
+.c4-fila {
+  &__salto,
+  &__pista {
+    position: absolute;
+    inset: 0;
+  }
+
+  // Celda de 269 × 409 (una estrella). La doblada va como en ASOMO (x 0, y 152, 254 de
+  // ancho); la erguida, apoyada en el mismo suelo y centrada en la misma base.
+  &__estrella {
+    position: absolute;
+    top: 0;
+    width: calc(269 / 1400 * 100%);
+    height: 100%;
+
+    > img {
+      position: absolute;
+      max-width: none;
+      height: auto;
+    }
+  }
+
+  &__doblada {
+    left: 0;
+    top: calc(152 / 409 * 100%);
+    width: calc(254 / 269 * 100%);
+  }
+
+  &__erguida {
+    left: calc(24 / 269 * 100%);
+    top: calc(168 / 409 * 100%);
+    width: calc(206 / 269 * 100%);
+    opacity: 0;
+  }
+}
+
+// Cinco saltos de 269/5 px: al quinto la fila coincide con la posición inicial corrida
+// una estrella, así el bucle no se nota.
+// En % del ancho de la pista (1400 = 100 %), así la misma fila sirve a escala.
+@keyframes c4-fila-anda {
+  0% { translate: 0 0; }
+  20% { translate: calc(53.8 / 1400 * 100%) 0; }
+  40% { translate: calc(107.6 / 1400 * 100%) 0; }
+  60% { translate: calc(161.4 / 1400 * 100%) 0; }
+  80% { translate: calc(215.2 / 1400 * 100%) 0; }
+  100% { translate: calc(269 / 1400 * 100%) 0; }
+}
+
+@keyframes c4-fila-doblada {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes c4-fila-erguida {
+  0% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+.scene--metodologia-proyecto-4.is-active,
+.scene--proceso-parte-2-proyecto-4.is-active {
+  .c4-fila__pista {
+    animation: c4-fila-anda ($fila-paso * 5) step-end infinite;
+  }
+
+  .c4-fila__doblada {
+    animation: c4-fila-doblada ($fila-paso * 2) step-end infinite;
+  }
+
+  .c4-fila__erguida {
+    animation: c4-fila-erguida ($fila-paso * 2) step-end infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c4-fila__pista,
+  .c4-fila__doblada,
+  .c4-fila__erguida { animation: none !important; }
+}
+
+// Niña que se asoma («image 81»): entra deslizándose y se queda quieta.
+@keyframes c4-asoma {
+  from { translate: u(-760) 0; }
+}
+
+.c4-asomo-nina > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene--metodologia-proyecto-4.is-active .c4-asomo-nina > img {
+  animation: c4-asoma 0.4s cubic-bezier(0.35, 0, 0.75, 1) 1.91s both;
+}
+
+// --- PROCESO ---------------------------------------------------------------------
+// «REF» trae el rótulo dentro del export: aquí el rótulo es texto y la imagen se
+// recorta a su parte de abajo (540 × 452, la capa «Group5 MIRA™ - 05192026 1»).
+.c4-mapa {
+  @include flow-mode {
+    width: min(100%, calc(50dvh * 540 / 452));
+    margin-inline: auto;
+  }
+
+  .c4-mapa__img {
+    aspect-ratio: 540 / 452;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+}
+
+// --- PROCESO: la niña grande abraza la estrella (LANZA · Default) -------------------
+.c4-abraza > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// --- PROCESO PARTE 2: la niña lanza la estrella (LANZA) ---------------------------
+// Video 26/11 (tiempos desde que empieza el fundido de entrada):
+//   0 → 1.0 s  abraza la estrella (Default)
+//   1.0 s      la sostiene al frente (Variant2, cambio seco)
+//   1.3 s      sube los brazos y la estrella vuela hasta el logo (0.28 s, frena al final),
+//              se pasa un poco y se asienta (Variant3 → Variant4, 0.2 s).
+$lanza-v2: 1s;
+$lanza-tira: 1.3s;
+$dos-capas-ciclo: 1.2s; // estrella que sube y baja (ver c4-dos-capas-a/b)
+
+.c4-lanza {
+  > img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
+
+  &__v2,
+  &__brazos,
+  &__estrella,
+  &__alta {
+    opacity: 0;
+  }
+
+  // La estrella de Variant4: (76, 50)–(262, 224) en el export de 340 × 828.
+  > .c4-lanza__estrella,
+  > .c4-lanza__alta {
+    left: calc(76 / 340 * 100%);
+    top: calc(50 / 828 * 100%);
+    width: calc(186 / 340 * 100%);
+  }
+
+  // La de Variant3: 20 px (del export) más arriba.
+  > .c4-lanza__alta {
+    top: calc(30 / 828 * 100%);
+  }
+}
+
+@keyframes c4-lanza-fuera { to { opacity: 0; } }
+@keyframes c4-lanza-dentro { to { opacity: 1; } }
+
+// Desde la estrella que sostiene en Variant2 (centro 180, 662 · 132 px de ancho) hasta
+// Variant3 (20 px más arriba que Variant4) y luego a Variant4.
+@keyframes c4-lanza-vuela {
+  0% { opacity: 1; translate: 5.9% 302%; scale: 0.73; }
+  62% { opacity: 1; translate: 0 -11.5%; scale: 1; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+// Cambio SECO de pose (1 ms): nunca se ven dos poses a la vez.
+.scene--proceso-parte-2-proyecto-4.is-active .c4-lanza {
+  .c4-lanza__default { animation: c4-lanza-fuera 1ms linear $lanza-v2 forwards; }
+  .c4-lanza__v2 {
+    animation:
+      c4-lanza-dentro 1ms linear $lanza-v2 forwards,
+      c4-lanza-fuera 1ms linear $lanza-tira forwards;
+  }
+  .c4-lanza__brazos { animation: c4-lanza-dentro 1ms linear $lanza-tira forwards; }
+  .c4-lanza__estrella {
+    animation:
+      c4-lanza-vuela 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) $lanza-tira forwards,
+      c4-dos-capas-a $dos-capas-ciclo ($lanza-tira + 0.45s) infinite;
+  }
+  .c4-lanza__alta {
+    animation: c4-dos-capas-b $dos-capas-ciclo ($lanza-tira + 0.45s) infinite;
+  }
+}
+
+// Ya junto al logo, la estrella alterna Variant4 ↔ Variant3 (10 px más arriba) con el
+// mismo cambio que el saludo: cada una 0.6 s, la nueva entra ENCIMA en 0.1 s y la de abajo
+// sigue opaca hasta que termina el fundido (nunca se ve transparente).
+// Capa A (empieza visible) y capa B (empieza esperando, entra a los 0.5 s del ciclo).
+@keyframes c4-dos-capas-a {
+  0%, 41.67% { opacity: 1; z-index: 2; }
+  41.68%, 50% { opacity: 1; z-index: 1; }
+  50.01%, 91.67% { opacity: 0; z-index: 3; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; z-index: 3; }
+}
+
+@keyframes c4-dos-capas-b {
+  0%, 41.67% { opacity: 0; z-index: 3; animation-timing-function: ease-in-out; }
+  50% { opacity: 1; z-index: 3; }
+  50.01%, 91.67% { opacity: 1; z-index: 2; }
+  91.68%, 100% { opacity: 1; z-index: 1; }
+}
+
+// Visitas siguientes o movimiento reducido: ya lanzó la estrella.
+@media (prefers-reduced-motion: reduce) {
+  .c4-lanza__default,
+  .c4-lanza__v2 { opacity: 0; }
+  .c4-lanza__brazos,
+  .c4-lanza__estrella { opacity: 1; }
+}
+
+.c4-logo {
+  @include flow-mode {
+    width: min(85%, 22rem);
+  }
+}
+
+// --- RESULTADOS ------------------------------------------------------------------
+// Cuatro párrafos con una línea en blanco entre ellos (Figma: 16 líneas, 368 px).
+.c4-parrafos p + p {
+  margin-top: 0.75rem;
+
+  @include frame-mode {
+    margin-top: u(22.5);
+  }
+}
+
+.c4-prototipo {
+  @include flow-mode {
+    margin-top: -1.5rem;
+  }
+}
+
+
+
+// --- RESULTADOS / RESULTADOS EXTRA: estrellas sueltas ----------------------------
+// Cada estrella sube y baja 10 px con el mismo cambio de «dos capas» que la estrella del
+// logo, pero medio segundo más lento (pedido 26/11): cada posición 1.1 s, la nueva entra
+// ENCIMA en 0.1 s y la de abajo sigue opaca hasta que termina. Ciclo de 2.2 s.
+$flota-ciclo: 2.2s;
+
+.c4-estrella__flota {
+  position: relative;
+  display: block;
+  isolation: isolate;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  > .c4-estrella__alta {
+    position: absolute;
+    left: 0;
+    top: u(-10);
+    opacity: 0;
+  }
+}
+
+@keyframes c4-flota-a {
+  0%, 45.45% { opacity: 1; z-index: 2; }
+  45.46%, 50% { opacity: 1; z-index: 1; }
+  50.01%, 95.45% { opacity: 0; z-index: 3; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; z-index: 3; }
+}
+
+.c4-estrella__flota > img {
+  animation: c4-flota-a $flota-ciclo linear infinite;
+}
+
+.c4-estrella__flota > .c4-estrella__alta {
+  animation-delay: -$flota-ciclo * 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c4-estrella__flota > img { animation: none; }
+  .c4-estrella__flota > .c4-estrella__baja { opacity: 1; }
+}
+
+// Resultados (videos 26/11): las estrellas aparecen una a una, creciendo despacio desde
+// el centro con un pequeño rebote (0.6 s).
+@keyframes c4-estrella-aparece {
+  0% { opacity: 0; scale: 0.2; }
+  70% { opacity: 1; scale: 1.06; }
+  100% { opacity: 1; scale: 1; }
+}
+
+.c4-estrella--aparece > .c4-estrella__flota {
+  opacity: 0;
+}
+
+.scene--resultados-proyecto-4.is-active {
+  .c4-estrella--t1 > .c4-estrella__flota { animation: c4-estrella-aparece 0.6s ease-out 1.1s both; }
+  .c4-estrella--t2 > .c4-estrella__flota { animation: c4-estrella-aparece 0.6s ease-out 1.9s both; }
+  .c4-estrella--t3 > .c4-estrella__flota { animation: c4-estrella-aparece 0.6s ease-out 3.5s both; }
+}
+
+// Cambios de escena con Smart Animate (videos 26/11): las estrellas VIAJAN de su sitio en
+// la escena anterior al nuevo mientras las escenas se funden (0.6 s, frena al final).
+//   Proceso parte 2 → Resultados: la estrella del logo (centro 680, 320 · 93 px) pasa a
+//   ser la de arriba (702, 227 · 88 px).
+//   Resultados → Resultados extra: abajo-izq (238, 726) → (111, 671); abajo-centro
+//   (499, 633) → (607, 460); arriba (702, 227) → (909, 489); esquina (1229, 650) →
+//   (1234, 688). La quinta (757, 623) no existía y aparece.
+$estrella-viaje: 0.6s;
+$estrella-curva: cubic-bezier(0.4, 0, 0.2, 1);
+
+@keyframes c4-viene-25 { from { translate: u(-22) u(93); scale: 1.06; } }
+@keyframes c4-de-26-1 { from { translate: u(127) u(55); } }
+@keyframes c4-de-26-2 { from { translate: u(-108) u(173); } }
+@keyframes c4-de-26-3 { from { translate: u(-207) u(-262); } }
+@keyframes c4-de-26-4 { from { translate: u(-5) u(-38); } }
+
+@include frame-mode {
+  html[data-scene='resultados-proyecto-4'][data-from='proceso-parte-2-proyecto-4'] .c4-estrella--viene-25 {
+    animation: c4-viene-25 $estrella-viaje $estrella-curva both;
+  }
+
+  html[data-scene='resultados-extra-proyecto-4'][data-from='resultados-proyecto-4'] {
+    .c4-estrella--d1 { animation: c4-de-26-1 $estrella-viaje $estrella-curva both; }
+    .c4-estrella--d2 { animation: c4-de-26-2 $estrella-viaje $estrella-curva both; }
+    .c4-estrella--d3 { animation: c4-de-26-3 $estrella-viaje $estrella-curva both; }
+    .c4-estrella--d4 { animation: c4-de-26-4 $estrella-viaje $estrella-curva both; }
+    .c4-estrella--nueva > .c4-estrella__flota { animation: c4-estrella-aparece 0.6s ease-out 0.2s both; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c4-estrella--aparece > .c4-estrella__flota { opacity: 1; }
+}

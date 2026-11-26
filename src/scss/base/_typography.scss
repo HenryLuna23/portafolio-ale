@@ -1,0 +1,52 @@
+// Estilos tipográficos semánticos. Para tamaños sueltos usar las utilidades
+// de Tailwind (text-h2, font-display…); estas clases agrupan lo que se repite
+// en todas las escenas del Figma.
+@use '../abstracts' as *;
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+// Título de bloque: "Contexto", "El reto", "Usuario"… (Ragick 42 px, sky)
+.t-block-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  line-height: 1.15;
+  color: rgb(var(--c-sky));
+}
+
+// Párrafo del Figma: Poppins 15 px, blanco, justificado en pantallas grandes.
+.t-paragraph {
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: rgb(var(--c-white));
+  hyphens: auto;
+
+  @include mq(md) {
+    text-align: justify;
+  }
+}
+
+// Número de paso: "01", "02" (Ragick 96 px)
+.t-step-number {
+  font-family: var(--font-display);
+  font-size: var(--fs-number);
+  line-height: 0.95;
+  color: rgb(var(--c-sky));
+}
+
+// Título de paso (Ragick 24 px)
+.t-step-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: 1.1;
+  color: rgb(var(--c-sky));
+}

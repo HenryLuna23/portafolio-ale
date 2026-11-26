@@ -1,0 +1,254 @@
+// =============================================================================
+// CIERRE (Figma sección «FINAL»): «No son solo proyectos…» y «Y colorín colorado».
+// El fundido entre escenas, la pausa de bucles fuera de la escena activa y el
+// movimiento reducido vienen de _arena.scss (el capítulo «cierre» está en $capitulos).
+// =============================================================================
+@use '../abstracts' as *;
+
+// --- Fondos (medidos en la captura del Figma) -------------------------------------
+// Cierre 1: #1b2559 arriba → #3a4fbf abajo (= degradado de «Texto»).
+.scene.scene--cierre-1 { --scene-bg: var(--grad-texto); }
+
+// Cierre 2: el fondo es «image 69» (azul con resplandor y marco dorado). En móvil,
+// donde el marco no cabe, un resplandor equivalente con CSS.
+.scene.scene--cierre-2 {
+  --scene-bg: radial-gradient(ellipse 60% 55% at 50% 45%, #2f63e0 0%, #1b2f86 40%, #111a45 75%, #0e1736 100%);
+
+  // Pantalla ancha: fuera del frame, el color del borde de «image 69».
+  @include frame-mode {
+    --scene-bg: #0e1837;
+  }
+}
+
+.cierre-marco > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// --- Textos centrados (Cierre 1) ---------------------------------------------------
+.cierre-centro {
+  margin: 0;
+  text-align: center;
+  color: rgb(var(--c-sky));
+
+  .tx-h2 {
+    white-space: nowrap;
+
+    @include flow-mode {
+      white-space: normal;
+    }
+  }
+}
+
+// «No son solo proyectos...» y «(Aprendizajes)»: Poppins 20 px, celeste.
+.cierre-nota {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  color: rgb(var(--c-sky));
+
+  @include frame-mode {
+    font-size: max(0.75rem, u(20));
+  }
+
+  &--italica {
+    font-style: italic;
+  }
+}
+
+// --- STAR BOTTLE flotando ------------------------------------------------------------
+// Mismo vaivén que las botellas de «Inicio» del capítulo 1 (c1-float): sube 9 px y se
+// mece ±3° de ida y vuelta; cada estrella con su duración y desfase (--fd, --fdl).
+@keyframes cierre-flota {
+  from {
+    translate: 0 0;
+    rotate: -3deg;
+  }
+
+  to {
+    translate: 0 u(-9);
+    rotate: 3deg;
+  }
+}
+
+.cierre-estrellas {
+  // Sin la tarjeta: solo la fila de estrellas (que no se recorten al flotar).
+  overflow: visible;
+
+  @include flow-mode {
+    width: min(100%, 26rem);
+    margin-inline: auto;
+  }
+}
+
+.cierre-flota > img {
+  transform-origin: 50% 80%;
+  animation: cierre-flota var(--fd, 4s) ease-in-out var(--fdl, 0s) infinite alternate;
+}
+
+// En móvil la franja de flotación es proporcional al ancho de la fila.
+@include flow-mode {
+  @keyframes cierre-flota-flujo {
+    from {
+      translate: 0 0;
+      rotate: -3deg;
+    }
+
+    to {
+      translate: 0 -0.4rem;
+      rotate: 3deg;
+    }
+  }
+
+  .cierre-flota > img {
+    animation-name: cierre-flota-flujo;
+  }
+}
+
+// --- Frase «Y colorín colorado, al final de este PORTAFOLIO has llegado» (Cierre 2) ---
+// En pantalla ancha el h2 cubre el frame y sus piezas van en su sitio del Figma.
+.cierre-frase {
+  margin: 0;
+
+  @include frame-mode {
+    pointer-events: none;
+  }
+
+  @include flow-mode {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  > .fx {
+    display: block;
+  }
+
+  &__a,
+  &__b {
+    @include frame-mode {
+      white-space: nowrap;
+    }
+  }
+
+  // «has llegado» termina en x 1184 (borde derecho de su caja): si la fuente de
+  // respaldo es más ancha, crece hacia la izquierda.
+  &__b {
+    @include frame-mode {
+      display: flex !important;
+      justify-content: flex-end;
+    }
+  }
+}
+
+.cierre-lettering {
+  width: 100%;
+  height: auto;
+
+  @include frame-mode {
+    width: u(966);
+    height: u(210);
+  }
+}
+
+// --- «Escribamos tu historia» + datos de contacto -----------------------------------
+.cierre-contacto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+
+  @include frame-mode {
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  // Móvil angosto: título arriba y datos debajo, centrados (en fila no caben).
+  @include flow-mode {
+    @media (max-width: 479px) {
+      flex-direction: column;
+      gap: 0.6rem;
+      text-align: center;
+
+      .cierre-contacto__linea {
+        width: 3rem;
+        height: 1px;
+        align-self: center;
+      }
+    }
+  }
+
+  &__titulo {
+    margin: 0;
+    line-height: 1.02;
+
+    @include frame-mode {
+      width: u(246);
+    }
+  }
+
+  // Rectangle 1: línea blanca de 1 × 53 px en x 256 del grupo.
+  &__linea {
+    flex: none;
+    align-self: stretch;
+    width: 1px;
+    background: rgb(var(--c-white) / 0.85);
+
+    @include frame-mode {
+      align-self: center;
+      height: u(53);
+      margin-left: u(10);
+    }
+  }
+
+  &__datos {
+    font-style: normal;
+    line-height: 1.5;
+
+    @include frame-mode {
+      margin-left: u(10);
+      font-size: max(0.65rem, u(14));
+      line-height: 1.6;
+    }
+  }
+}
+
+// --- Botón «Volver al inicio» (Frame 111: píldora celeste 184 × 39, texto 20 px) -----
+.cierre-volver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(var(--c-sky));
+  color: rgb(var(--c-white));
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  @include frame-mode {
+    height: u(39);
+    padding: 0;
+    font-size: max(0.75rem, u(20));
+  }
+
+  &:hover {
+    background: rgb(var(--c-blue));
+  }
+
+  @include focus-ring(rgb(var(--c-gold)), 3px);
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}

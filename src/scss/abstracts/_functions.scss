@@ -1,0 +1,33 @@
+@use 'sass:math';
+
+/// Convierte px a rem (base 16).
+@function rem($px) {
+  @return math.div($px, 16) * 1rem;
+}
+
+/// Tamaño fluido entre dos anchos de pantalla.
+/// $min: valor a 360 px de ancho · $max: valor del Figma (frame de 1400 px).
+/// Ej.: fluid(30, 42) → clamp(1.875rem, …vw + …rem, 2.625rem)
+@function fluid($min, $max, $min-vw: 360, $max-vw: 1400) {
+  $slope: math.div($max - $min, $max-vw - $min-vw);
+  $intercept: $min - $slope * $min-vw;
+  $preferred: calc(#{rem($intercept)} + #{$slope * 100vw});
+  @return clamp(#{rem($min)}, #{$preferred}, #{rem($max)});
+}
+
+/// Proporción del frame de Figma (1400 × 790) como porcentaje.
+/// Útil para posicionar algo "donde está en el Figma": figma-x(462) → 33%.
+@function figma-x($px, $frame: 1400) {
+  @return math.percentage(math.div($px, $frame));
+}
+
+@function figma-y($px, $frame: 790) {
+  @return math.percentage(math.div($px, $frame));
+}
+
+/// Píxeles del frame de Figma (1400 de ancho) → unidades del contenedor.
+/// Dentro de un elemento con container-type (el frame), 100cqw = ancho del frame.
+/// Ej.: u(15) → 15 px del Figma a cualquier tamaño de pantalla.
+@function u($px) {
+  @return calc(#{$px} * 100cqw / 1400);
+}

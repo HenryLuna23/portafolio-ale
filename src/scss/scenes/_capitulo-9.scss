@@ -1,0 +1,141 @@
+// =============================================================================
+// CAPÍTULO 9 — Diseños y colecciones para perfiles específicos (Figma «PROYECTO 9»)
+// Lo común (fundido, pausa de bucles, movimiento reducido) está en _arena.scss; el
+// mar (.wave-fade, ciclo de 1.2 s) en _capitulo-1.scss. Aquí solo lo propio.
+// =============================================================================
+@use '../abstracts' as *;
+
+// --- Fondos (medidos en la captura del Figma) --------------------------------------
+// Especificidad (0,2,0) para ganar al degradado común de _arena.scss.
+.scene.scene--inicio-proyecto-9 { --scene-bg: var(--grad-inicio); }
+.scene.scene--texto-proyecto-9 { --scene-bg: var(--grad-texto); }
+.scene.scene--proceso-proyecto-9 { --scene-bg: var(--grad-proceso); }
+.scene.scene--resultado-1-proyecto-9 { --scene-bg: #ffe2cc; }
+
+.scene:is(.scene--resultado-2-proyecto-9, .scene--resultado-3-proyecto-9) {
+  --scene-bg: #ffffff;
+}
+
+.scene:is(.scene--entregable-1-proyecto-9, .scene--entregable-2-proyecto-9, .scene--entregable-3-proyecto-9) {
+  --scene-bg: rgb(var(--c-navy));
+}
+
+// Móvil: qué parte de la ilustración queda al centro (el «9» está a la izquierda).
+.scene--inicio-proyecto-9 { --art-c: 0.22; }
+
+// --- INICIO ---------------------------------------------------------------------
+// Con Poppins (respaldo de Ragick) «Colecciones» es más ancho que la caja del Figma:
+// no se parte la palabra.
+.c9-titulo {
+  white-space: nowrap;
+
+  // Poppins baja más que Ragick: interlineado más justo para no rozar «Proyecto Individual».
+  @include frame-mode {
+    line-height: 0.93;
+  }
+
+  @include flow-mode {
+    white-space: normal;
+  }
+}
+
+// «Alejandra Martínez / correo»: Frame 1 en y 472 (28 px debajo de «Proyecto Individual:»).
+.c9-equipo {
+  margin-top: 0.5rem;
+  line-height: 1.6;
+
+  @include frame-mode {
+    margin-top: u(4);
+  }
+}
+
+// --- TEXTO ------------------------------------------------------------------------
+// Contexto: dos párrafos con una línea en blanco entre ellos (como el Figma).
+.c9-parrafos p + p {
+  margin-top: 1.5em;
+}
+
+// --- PROCESO ----------------------------------------------------------------------
+.c9-proceso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  @include frame-mode {
+    gap: u(11);
+  }
+}
+
+.c9-proceso__title {
+  @include frame-mode {
+    line-height: 1.05;
+  }
+}
+
+// Números en negrita al borde del bloque (x 93) y texto con sangría (x 111).
+.c9-pasos {
+  padding-left: 1.4em;
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+// «Resultado:» alineado a la derecha (borde en x 1287).
+.c9-resultado {
+  @include frame-mode {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+// --- Galerías (Proceso y Resultados) ----------------------------------------------------
+// Pantalla ancha: cada imagen en su sitio del Figma (el grupo no cuenta).
+// Móvil: cuadrícula de 2 columnas, imágenes enteras (son ilustraciones sin fondo).
+.c9-galeria {
+  @include frame-mode {
+    display: contents;
+  }
+
+  @include flow-mode {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.75rem;
+
+    > .fx-photo {
+      width: 100%;
+      max-height: 30dvh;
+      object-fit: contain;
+    }
+
+    > .ph {
+      width: 100%;
+    }
+
+    // La primera (la más grande) ocupa las dos columnas.
+    > :first-child {
+      grid-column: 1 / -1;
+      max-height: 40dvh;
+    }
+  }
+}
+
+// Proceso en móvil: las tres trendboards en una columna.
+.scene--proceso-proyecto-9 .c9-galeria {
+  @include flow-mode {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// --- ENTREGABLES: lámina de patrones a sangre -------------------------------------------
+.c9-entregable {
+  @include frame-mode {
+    height: u(var(--h));
+    object-fit: cover;
+  }
+
+  @include flow-mode {
+    border-radius: 12px;
+  }
+}

@@ -1,0 +1,143 @@
+// Escena: ÍNDICE (Figma 142:215) en HTML.
+@use '../abstracts' as *;
+
+.scene--indice {
+  // Degradado del export: azul noche arriba → azul brillante abajo, con grano.
+  --scene-bg:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .62 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #0f1842 0%, #131d4f 42%, #1c3291 72%, #2b5ce0 92%, #2f63e0 100%);
+
+  // En móvil la estrella decorativa va arriba (no abajo con el resto del arte).
+  .art {
+    @include flow-mode {
+      top: 0;
+      bottom: auto;
+    }
+  }
+}
+
+.indice__star {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  path {
+    fill: none;
+    stroke: rgb(var(--c-cream));
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+}
+
+.indice__heading {
+  width: min(78%, 22rem);
+
+  @include frame-mode {
+    width: u(var(--w));
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.indice__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include frame-mode {
+    display: block;
+  }
+}
+
+.indice__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--c-cream));
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid rgb(var(--c-gold));
+    outline-offset: 6px;
+    border-radius: 4px;
+  }
+
+  @media (hover: hover) {
+    &:hover .indice__num {
+      color: rgb(var(--c-gold));
+      transform: translateY(-3px);
+    }
+  }
+}
+
+.indice__label {
+  font-size: 0.75rem;
+  line-height: 1.3;
+
+  @include frame-mode {
+    font-size: max(0.6rem, u(14));
+  }
+}
+
+.indice__num {
+  font-weight: 800;
+  font-size: 2.4rem;
+  line-height: 1.05;
+  transition:
+    color 250ms var(--ease-out),
+    transform 250ms var(--ease-out);
+
+  @include frame-mode {
+    font-size: u(56);
+  }
+}
+
+.indice__title {
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+  line-height: 1.2;
+
+  @include frame-mode {
+    margin-top: u(6);
+    font-size: max(0.75rem, u(20));
+  }
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+.indice__logo {
+  align-self: center;
+  width: 6rem;
+  height: auto;
+
+  @include frame-mode {
+    width: u(var(--w));
+  }
+}
+
+// Video del prototipo (24/11): portada → índice, índice → capítulo y capítulo → índice
+// son cortes directos (sin fundido ni desplazamiento). La escena entrante aparece de
+// golpe y la saliente desaparece igual.
+html[data-scene='indice'],
+html[data-from='indice'] {
+  .scene,
+  .scene [data-anim] {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

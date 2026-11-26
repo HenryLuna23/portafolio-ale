@@ -1,0 +1,38 @@
+// Escena: Portada (Figma 142:196 / 371:1074)
+// En el Figma es una imagen plana ("MARCA ALE-09"). Aquí se reconstruye en HTML
+// de forma provisional hasta confirmar si se usa la imagen o texto real.
+@use '../abstracts' as *;
+
+.scene--portada {
+  --scene-bg: radial-gradient(
+      55% 60% at 50% 45%,
+      rgb(var(--c-blue) / 0.9) 0%,
+      rgb(var(--c-navy-mid)) 45%,
+      rgb(var(--c-navy-deep)) 100%
+    );
+
+  .portada__frame {
+    position: absolute;
+    inset: clamp(0.75rem, 3vw, 2.25rem);
+    border: 2px solid rgb(var(--c-gold) / 0.85);
+    pointer-events: none;
+  }
+
+  .portada__title {
+    font-size: var(--fs-display);
+    line-height: 0.95;
+    // Dorado del Figma: degradado sobre el texto.
+    background: linear-gradient(100deg, #c98a14 0%, rgb(var(--c-gold)) 35%, #fbe3a1 55%, #d79a1b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .portada__role {
+    display: inline-block;
+    padding: 0.4em 1.2em;
+    border-radius: 9999px;
+    background: linear-gradient(100deg, #d79a1b, rgb(var(--c-gold)), #fbe3a1);
+    color: rgb(var(--c-navy));
+  }
+}

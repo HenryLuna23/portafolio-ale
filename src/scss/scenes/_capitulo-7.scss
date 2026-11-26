@@ -1,0 +1,237 @@
+// =============================================================================
+// CAPÍTULO 7 — Clínica Parroquial Cristo Redentor (Figma sección «PROYECTO 7»)
+// Lo común (fundido cruzado, pasos numerados, tipografía) está en _arena.scss y
+// _html-frame.scss; el mar (.wave-fade, ciclo de 1.2 s) en _capitulo-1.scss.
+// Este capítulo no sale en el video del prototipo: el movimiento copia el de los
+// capítulos parecidos (MIRA y Wendy's): mar en bucle, fundido entre escenas y el
+// bloque numerado que viaja entre entregables (Smart Animate).
+// =============================================================================
+@use 'sass:list';
+@use 'sass:map';
+@use '../abstracts' as *;
+
+// --- Fondos (mismos degradados que Wendy's en el video) --------------------------
+// Inicio: azul profundo (1:53) · Texto: degradado «texto» (1:56) · resto: «proceso» (1:58).
+.scene.scene--inicio-proyecto-7 { --scene-bg: var(--grad-inicio); }
+.scene.scene--texto-proyecto-7 { --scene-bg: var(--grad-texto); }
+
+.scene:is(
+  .scene--proceso-proyecto-7,
+  .scene--proceso-tecnico-proyecto-7,
+  .scene--entregable-1-proyecto-7,
+  .scene--entregable-2-proyecto-7,
+  .scene--entregable-3-proyecto-7,
+  .scene--entregable-3b-proyecto-7,
+  .scene--entregable-4-proyecto-7
+) {
+  --scene-bg: var(--grad-proceso);
+}
+
+// Móvil: el arte es solo mar; se centra.
+.scene[data-chapter='capitulo-7'] { --art-c: 0.5; }
+
+// --- INICIO ---------------------------------------------------------------------
+// Título en dos líneas (Figma: 808 × 204, ~99 px por línea). Mientras falte Ragick el
+// respaldo (Poppins) es más ancho: la caja llega hasta el margen derecho (x 1362) y
+// cada línea no se parte, así el título no baja a tres o cuatro renglones.
+.c7-titulo {
+  line-height: 1.03;
+
+  @include frame-mode {
+    font-size: max(2.4rem, u(99));
+    white-space: nowrap;
+  }
+}
+
+// Equipo (Frame 1 + Frame 2): columnas en x 0 / 211 / 460, filas de 56 px cada 72 px,
+// línea blanca de 1 px antes de la 2.ª y 3.ª columna (texto 10 px después de la línea).
+.c7-equipo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+
+  @include frame-mode {
+    grid-template-columns: u(211) u(249) u(309);
+    grid-auto-rows: u(56);
+    row-gap: u(16);
+    column-gap: 0;
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+
+  li {
+    @include frame-mode {
+      padding-top: u(5);
+    }
+  }
+
+  &__sep {
+    @include frame-mode {
+      padding-left: u(10);
+      border-left: 1px solid rgb(var(--c-white));
+    }
+  }
+
+  &__ancho {
+    @include frame-mode {
+      grid-column: span 2;
+    }
+  }
+}
+
+// --- PROCESO: Design Thinking ----------------------------------------------------
+// Figma: título (43) + 12 → círculos (135, cada 100 px) → «¿Qué encontramos?» en y 226
+// → lista en y 263. Trazo de 3 px al 60 % con un color por círculo (export UCD.png).
+.c7-ucd-bloque {
+  @include frame-mode {
+    gap: 0;
+
+    .c7-ucd { margin-top: u(12); }
+    .c7-encontramos { margin-top: u(36); } // 226 − (55 + 135)
+    .c7-lista { margin-top: u(12); }
+  }
+}
+
+.c7-ucd {
+  // Móvil: 5 círculos solapados (1 + 4 × 0.74 tamaños) llenan el ancho.
+  --size: min(7.5rem, calc((min(100vw - 2 * var(--space-gutter), 40rem)) / 4));
+
+  @include frame-mode {
+    --size: #{u(135)};
+  }
+
+  li,
+  li:last-child {
+    border: 2px solid rgb(var(--c7-trazo) / 0.6);
+    box-shadow: none;
+
+    @include frame-mode {
+      border-width: 3px;
+    }
+  }
+
+  li:nth-child(1),
+  li:nth-child(5) { --c7-trazo: 58 78 192; }
+  li:nth-child(2) { --c7-trazo: 35 48 117; }
+  li:nth-child(3) { --c7-trazo: 47 98 223; }
+  li:nth-child(4) { --c7-trazo: 107 182 238; }
+}
+
+.c7-encontramos {
+  margin-top: 0.75rem;
+}
+
+// Listas con viñetas (¿Qué encontramos?) y numeradas (Proceso técnico).
+.c7-lista {
+  margin: 0;
+  padding-left: 1.5em;
+  list-style: disc;
+
+  &--num {
+    list-style: decimal;
+
+    li::marker {
+      font-weight: 700;
+    }
+  }
+}
+
+// Foto de la visita de campo: el export REF trae la foto y el pie juntos; se muestra
+// solo la foto (427 × 488, en x 3.5) y el pie va como texto real.
+.c7-ref {
+  &__foto {
+    display: block;
+    width: min(100%, calc(50dvh * 427 / 488));
+    aspect-ratio: 427 / 488;
+    overflow: hidden;
+    border-radius: 12px;
+
+    @include frame-mode {
+      width: u(427);
+      border-radius: u(15);
+    }
+  }
+}
+
+.c7-ref__foto > img {
+  width: calc(100% * 434 / 427);
+  max-width: none;
+  margin-left: calc(-100% * 3.5 / 427);
+}
+
+// --- ENTREGABLES -------------------------------------------------------------------
+// «05» y su texto van centrados en el Figma.
+.c7-paso--centro {
+  text-align: center;
+}
+
+// QR (image 54): ya trae sus esquinas redondeadas. En móvil no ocupa todo el ancho.
+@include flow-mode {
+  .c7-qr {
+    width: min(11rem, 50vw);
+  }
+}
+
+// --- Smart Animate entre entregables ------------------------------------------------
+// En las cinco escenas el bloque numerado es la misma capa («Frame 5»): al cambiar de
+// escena viaja de su sitio en la anterior a su sitio en la nueva mientras su contenido
+// se funde (como en Wendy's, video 2:34.4–2:34.9: ~0.4 s con aceleración y frenado).
+// La escena nueva lo hace arrancar donde estaba; la vieja lo lleva hacia el sitio nuevo.
+$paso-dur: 0.4s;
+$paso-curva: cubic-bezier(0.4, 0, 0.2, 1);
+
+// slug → posición (x, y) del «Frame 5» en el Figma.
+$pasos: (
+  'entregable-1-proyecto-7': (105, 497),
+  'entregable-2-proyecto-7': (86, 111),
+  'entregable-3-proyecto-7': (82, 545),
+  'entregable-3b-proyecto-7': (647, 275),
+  'entregable-4-proyecto-7': (508, 304),
+);
+
+// Parejas de escenas seguidas (en los dos sentidos).
+$pasos-orden: ('entregable-1-proyecto-7', 'entregable-2-proyecto-7', 'entregable-3-proyecto-7', 'entregable-3b-proyecto-7', 'entregable-4-proyecto-7');
+
+@keyframes c7-paso-desde {
+  from { translate: var(--c7-dx) var(--c7-dy); }
+}
+
+@keyframes c7-paso-hacia {
+  to { translate: var(--c7-dx) var(--c7-dy); }
+}
+
+@mixin c7-viaje($desde, $hasta) {
+  $a: map.get($pasos, $desde);
+  $b: map.get($pasos, $hasta);
+  $dx: list.nth($a, 1) - list.nth($b, 1);
+  $dy: list.nth($a, 2) - list.nth($b, 2);
+
+  html[data-scene='#{$hasta}'][data-from='#{$desde}'] {
+    // La nueva arranca donde estaba la vieja.
+    .scene--#{$hasta} .c7-paso {
+      --c7-dx: #{u($dx)};
+      --c7-dy: #{u($dy)};
+      animation: c7-paso-desde $paso-dur $paso-curva both;
+    }
+
+    // La vieja se va hacia el sitio nuevo mientras se funde.
+    .scene--#{$desde} .c7-paso {
+      --c7-dx: #{u(-$dx)};
+      --c7-dy: #{u(-$dy)};
+      animation: c7-paso-hacia $paso-dur $paso-curva both;
+    }
+  }
+}
+
+@include frame-mode {
+  @for $i from 1 to list.length($pasos-orden) {
+    $a: list.nth($pasos-orden, $i);
+    $b: list.nth($pasos-orden, $i + 1);
+    @include c7-viaje($a, $b);
+    @include c7-viaje($b, $a);
+  }
+}

@@ -1,0 +1,42 @@
+// Publica los tokens como CSS custom properties.
+// Colores en canales RGB ("27 37 89") para usarlos con rgb(var(--c-x) / alfa).
+@use 'sass:color';
+@use 'sass:map';
+@use '../abstracts' as *;
+
+:root {
+  @each $name, $value in $colors {
+    --c-#{$name}: #{color.channel($value, 'red', $space: rgb)}
+      #{color.channel($value, 'green', $space: rgb)}
+      #{color.channel($value, 'blue', $space: rgb)};
+  }
+
+  @each $name, $value in $gradients {
+    --grad-#{$name}: #{$value};
+  }
+
+  --font-display: #{$font-display};
+  --font-body: #{$font-body};
+
+  @each $name, $value in $font-sizes {
+    --fs-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $space {
+    --space-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $radii {
+    --radius-#{$name}: #{$value};
+  }
+
+  --stage-max: #{$stage-max};
+
+  @each $name, $value in $motion {
+    --#{$name}: #{$value};
+  }
+
+  @each $name, $value in $z {
+    --z-#{$name}: #{$value};
+  }
+}

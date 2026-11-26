@@ -1,0 +1,14 @@
+// Poppins se importa desde npm en src/js/main.js (@fontsource/poppins, auto-hospedada).
+//
+// Ragick (display) es una fuente comercial. Cuando el cliente entregue el archivo:
+//   1. Guardarlo como src/assets/fonts/ragick-regular.woff2
+//   2. Descomentar el bloque de abajo.
+// Mientras tanto, los títulos usan el fallback definido en $font-display (Poppins).
+//
+// @font-face {
+//   font-family: 'Ragick';
+//   src: url('../assets/fonts/ragick-regular.woff2') format('woff2');
+//   font-weight: 400;
+//   font-style: normal;
+//   font-display: swap;
+// }

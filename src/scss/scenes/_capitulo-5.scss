@@ -1,0 +1,321 @@
+// =============================================================================
+// CAPÍTULO 5 — Wendy's: Premium Brands (Figma sección «PROYECTO 5»)
+// Lo común (fundido entre escenas, sombras, pausa de bucles, movimiento reducido) está
+// en _arena.scss; el mar (.wave-fade) en _capitulo-1.scss.
+// Movimiento copiado del video del prototipo (1:51–2:41).
+// =============================================================================
+@use '../abstracts' as *;
+
+// --- Fondos (medidos en el video) -------------------------------------------------
+// Inicio: azul noche casi plano (degradado «inicio»); el resto, el degradado «texto»
+// (azul que se aclara hacia abajo).
+.scene[data-chapter='capitulo-5'] {
+  --scene-bg: var(--grad-texto);
+}
+
+.scene[data-chapter='capitulo-5'].scene--inicio-proyecto-5 {
+  --scene-bg: var(--grad-inicio);
+}
+
+// Móvil: qué parte de la ilustración queda al centro.
+.scene--inicio-proyecto-5 { --art-c: 0.2; }
+.scene--entregable-1-proyecto-5 { --art-c: 0.5; }
+.scene--entregable-5-proyecto-5 { --art-c: 0.5; }
+.scene--entregable-9-proyecto-5 { --art-c: 0.42; }
+
+// --- INICIO -------------------------------------------------------------------------
+// Subtítulo a 124 px del título (Figma: «Wendy’s:» en y 186, subtítulo en y 310).
+.c5-inicio-sub {
+  margin-top: 0.4rem;
+
+  // Poppins es más ancha que Ragick: se achica para que quepa en dos líneas como el video
+  // (si no, baja a tres y pisa «Proyecto Grupal»).
+  @include frame-mode {
+    margin-top: u(14);
+    font-size: max(1.2rem, u(35));
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+}
+
+// El corte de línea del video («…y material / gráfico…») solo en pantallas anchas.
+.c5-br {
+  @include flow-mode {
+    display: none;
+  }
+}
+
+// Equipo: columnas separadas por una línea de 1 px (Figma «Frame 1» y «Frame 2»).
+.c5-team {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include frame-mode {
+    display: flex;
+    gap: 0;
+
+    > li {
+      flex: none;
+      padding-block: u(5);
+      white-space: nowrap;
+    }
+
+    > li:nth-child(1) { width: u(201); }
+    > li:nth-child(2) { width: u(239); }
+    > li:nth-child(3) { width: u(236); }
+
+    > li + li {
+      margin-left: u(10);
+      padding-left: u(10);
+      border-left: 1px solid rgb(var(--c-white) / 0.85);
+    }
+  }
+}
+
+// --- PROCESO: Design Thinking (5 círculos de 135 px, cada uno 100 px más a la derecha) ---
+// Trazos medidos en el video: cada círculo con su tono de azul; «Prototipar», celeste.
+.c5-ucd {
+  // Móvil: 5 círculos solapados (ancho total ≈ 3.96 diámetros) llenan la columna.
+  --size: min(7.5rem, calc((min(100vw, 40rem) - 2 * var(--space-gutter)) / 4));
+
+  @include frame-mode {
+    --size: #{u(135)};
+  }
+
+  li,
+  li:last-child {
+    border: 2px solid rgb(58 79 191 / 0.6);
+    box-shadow: none;
+
+    @include frame-mode {
+      border-width: 3px;
+    }
+  }
+
+  li:nth-child(2) { border-color: rgb(35 48 116 / 0.85); }
+  li:nth-child(3) { border-color: rgb(58 90 200 / 0.95); }
+  li:nth-child(4) { border-color: rgb(var(--c-sky) / 0.75); }
+  li:nth-child(5) { border-color: rgb(58 79 191 / 0.8); }
+}
+
+// Listas numeradas (marcador normal, texto a 23 px del borde como en el Figma).
+.c5-lista {
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+
+  @include frame-mode {
+    padding-left: u(23);
+  }
+
+  &--dt {
+    @include frame-mode {
+      margin-top: u(12); // Figma: la lista empieza en y 214 del bloque
+    }
+  }
+}
+
+// --- METODOLOGÍA --------------------------------------------------------------------
+// El pie de «Visitas de campo» está centrado en x 144–698 (no en el grupo de fotos).
+.c5-visitas .gallery-col__caption {
+  @include frame-mode {
+    left: u(40);
+    width: u(554);
+  }
+}
+
+// «REF» se exportó con su pie como imagen: se muestra solo la matriz (image 50, 554 × 460)
+// y el pie va como texto real.
+.c5-ref {
+  @include flow-mode {
+    width: min(100%, calc(50dvh * 554 / 460));
+    margin-inline: auto;
+  }
+}
+
+.c5-ref__img {
+  width: 100%;
+  aspect-ratio: 554 / 460.19;
+  overflow: hidden;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+// --- RESULTADOS / ENTREGABLE 4 / ENTREGABLE 7: etapa con su guía de entregables ---------
+// Título centrado; 93 px más abajo, una línea blanca con un punto celeste (14 px) por
+// entregable y el nombre centrado bajo cada punto (Poppins Bold 20/30).
+.c5-etapa__title {
+  text-align: center;
+}
+
+.c5-guia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+  padding: 0 0 0 1.75rem;
+  list-style: none;
+  color: rgb(var(--c-white));
+  font-weight: 700;
+
+  // Línea (móvil: vertical a la izquierda).
+  &::before {
+    content: '';
+    position: absolute;
+    left: calc(0.45rem - 1px);
+    top: 0.75em;
+    bottom: 0.75em;
+    width: 2px;
+    background: rgb(var(--c-white));
+  }
+
+  &__item {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: -1.75rem;
+      top: 0.3em;
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 50%;
+      background: rgb(var(--c-sky));
+    }
+
+    br {
+      @include flow-mode {
+        display: none;
+      }
+    }
+  }
+
+  @include frame-mode {
+    display: block;
+    width: u(var(--gw));
+    height: u(91);
+    margin-top: u(50); // 93 px desde el borde superior del bloque (título de 43 px)
+    padding: 0;
+    font-size: max(0.8rem, u(20));
+    line-height: 1.5;
+
+    &::before {
+      left: u(var(--l));
+      top: u(7);
+      bottom: auto;
+      width: u(var(--lw));
+      height: max(2px, u(2.5));
+    }
+
+    &__item {
+      position: static;
+
+      &::before {
+        left: calc(#{u(var(--cx))} - #{u(7)});
+        top: 0;
+        width: u(14);
+        height: u(14);
+      }
+
+      > span {
+        position: absolute;
+        left: calc(#{u(var(--cx))} - #{u(var(--tw))} / 2);
+        top: u(var(--ty));
+        width: u(var(--tw));
+        text-align: center;
+      }
+    }
+  }
+}
+
+// --- ENTREGABLES: bloque «Frame 5» (título blanco + viñetas) ------------------------------
+.c5-f5 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  @include frame-mode {
+    gap: u(6);
+  }
+
+  &__title {
+    color: rgb(var(--c-white));
+  }
+}
+
+.c5-vinetas {
+  margin: 0;
+  padding-left: 1.25em;
+  list-style: disc;
+
+  @include frame-mode {
+    padding-left: u(23);
+  }
+}
+
+// Entregable 5: «Rectangle 64», velo oscuro sobre la ilustración (#141115 al 54 %).
+.c5-velo {
+  background: rgb(20 17 21 / 0.54);
+}
+
+// Entregable 8: póster + celular como una sola lámina (en móvil se escala entera).
+.c5-app {
+  @include flow-mode {
+    width: min(100%, calc(50dvh * 665 / 590));
+    margin-inline: auto;
+  }
+}
+
+// --- Smart Animate del bloque «Frame 5» entre entregables -------------------------------
+// Video (2:13.2, 2:18.7, 2:27.6, 2:34.5, 2:38.8): mientras las escenas se funden, el bloque
+// de texto viaja de su sitio en la escena anterior al de la nueva (~0.4 s, ease-in-out).
+// La escena nueva arranca su bloque donde estaba el viejo; el viejo viaja hacia el nuevo.
+// Posiciones (x, y) del Figma de cada «Frame 5».
+$f5-dur: 0.4s;
+$f5-curva: cubic-bezier(0.42, 0, 0.58, 1);
+$f5-pares: (
+  // escena A, (xA, yA), escena B, (xB, yB)
+  ('entregable-1-proyecto-5', 51, 559, 'entregable-2-proyecto-5', 44, 701),
+  ('entregable-2-proyecto-5', 44, 701, 'entregable-3-proyecto-5', 59, 545),
+  ('entregable-5-proyecto-5', 77, 528, 'entregable-6-proyecto-5', 96, 126),
+  ('entregable-8-proyecto-5', 102, 557, 'entregable-9-proyecto-5', 861, 287),
+  ('entregable-9-proyecto-5', 861, 287, 'entregable-10-proyecto-5', 119, 146),
+);
+
+@each $a, $ax, $ay, $b, $bx, $by in $f5-pares {
+  // Hacia adelante (A → B) y hacia atrás (B → A).
+  @each $de, $dx0, $dy0, $a2, $dx1, $dy1 in (($a, $ax, $ay, $b, $bx, $by), ($b, $bx, $by, $a, $ax, $ay)) {
+    $id: '#{$de}--#{$a2}';
+
+    @keyframes c5-f5-entra--#{$id} {
+      from { translate: u($dx0 - $dx1) u($dy0 - $dy1); }
+    }
+
+    @keyframes c5-f5-sale--#{$id} {
+      to { translate: u($dx1 - $dx0) u($dy1 - $dy0); }
+    }
+
+    @include frame-mode {
+      html[data-scene='#{$a2}'][data-from='#{$de}'] {
+        .scene--#{$a2} .c5-f5 {
+          animation: c5-f5-entra--#{$id} $f5-dur $f5-curva both;
+        }
+
+        .scene--#{$de} .c5-f5 {
+          animation: c5-f5-sale--#{$id} $f5-dur $f5-curva forwards;
+        }
+      }
+    }
+  }
+}
+
+// (La hoja del Pro Challenge y la bolsa aparecen tarde en el video solo porque Figma tarda
+// en cargar esas imágenes; aquí entran con el fundido normal.)

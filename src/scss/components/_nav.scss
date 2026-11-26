@@ -1,0 +1,65 @@
+// Controles en pantalla: flechas anterior / siguiente (sin indicadores, por decisión de diseño).
+// Visibles en móvil y escritorio, por encima de las olas.
+@use '../abstracts' as *;
+
+.scene-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-ui);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 var(--space-gutter) max(1rem, env(safe-area-inset-bottom));
+  pointer-events: none; // solo los hijos interactivos reciben clics
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+// --- Botones de flecha --------------------------------------------------------
+.nav-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem; // 44 px: objetivo táctil mínimo
+  height: 2.75rem;
+  border: 1.5px solid rgb(var(--c-sky) / 0.7);
+  border-radius: 9999px;
+  background: rgb(var(--c-navy) / 0.55);
+  color: rgb(var(--c-sky));
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition:
+    transform 200ms var(--ease-out),
+    background-color 200ms,
+    color 200ms,
+    opacity 200ms;
+
+  @include mq(lg) {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  svg {
+    width: 45%;
+    height: 45%;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: rgb(var(--c-sky));
+      color: rgb(var(--c-navy));
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}

@@ -1,0 +1,339 @@
+// =============================================================================
+// CAPÍTULOS 2 Y 3 — piezas comunes (arena, sombras, pasos numerados, láminas)
+//
+// Movimiento continuo con las propiedades individuales `translate`, `rotate` y
+// `scale`: así no chocan con el `transform` de entrada/salida de [data-anim]
+// (components/_scene.scss). Solo se anima lo que se mueve en el video del prototipo.
+// =============================================================================
+@use '../abstracts' as *;
+
+// Capítulos que usan el fundido del prototipo (del 2 en adelante y el cierre).
+$capitulos: "[data-chapter='capitulo-2'], [data-chapter='capitulo-3'], [data-chapter='capitulo-4'], [data-chapter='capitulo-5'], [data-chapter='capitulo-6'], [data-chapter='capitulo-7'], [data-chapter='capitulo-8'], [data-chapter='capitulo-9'], [data-chapter='cierre']";
+
+// --- Escena base: fundido cruzado como el prototipo ------------------------------
+// Video del prototipo: entre escenas hay un Dissolve de Figma (~300 ms): la escena
+// vieja y la nueva se funden a la vez, sin desplazamientos ni escalas y sin escalonar.
+.scene:is(#{$capitulos}) {
+  --scene-bg: linear-gradient(180deg, #1b2559 14%, #233074 31%, #3a4fbf 48.5%);
+  --dur-element: 320ms;
+  --enter-delay: 0ms;
+  --stagger: 0ms;
+
+  [data-anim] {
+    --ax: 0;
+    --ay: 0;
+    --s: 1;
+  }
+}
+
+// --- Arena (Figma «image 56») ----------------------------------------------------
+.deco[style*='--h:'] {
+  height: u(var(--h));
+}
+
+.arena > img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+// En pantallas más altas que el diseño (tablets) la arena llega hasta abajo.
+.arena::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  height: 60vh;
+  background: #b9a898;
+}
+
+// --- Sombras (elipses con degradado radial y «multiply», como en el Figma) -------
+.sombra {
+  background: radial-gradient(closest-side, rgb(32 32 32 / 0.75), rgb(32 32 32 / 0));
+  mix-blend-mode: multiply;
+}
+
+// Espejo horizontal (Figma: rotate 180 + scaleY -1) sin tocar el transform.
+.espejo > img {
+  scale: -1 1;
+}
+
+// --- Tipografía de estos capítulos ---------------------------------------------
+// «ink»: el azul oscuro del Figma (#233074) para textos sobre arena o crema.
+// Solo en modo frame: en móvil el texto va sobre el fondo azul y se usa el color normal.
+@include frame-mode {
+  .scene .ink {
+    color: rgb(var(--c-navy-mid));
+  }
+
+  .scene .ink.tx-body,
+  .scene .tx-body.ink {
+    color: #1b2559;
+  }
+}
+
+.tx-cream {
+  color: rgb(var(--c-cream));
+
+  .tx-display,
+  .tx-h2,
+  &.tx-display {
+    color: inherit;
+  }
+}
+
+.tx-num,
+.tx-h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-synthesis: none;
+  color: rgb(var(--c-sky));
+}
+
+.tx-num {
+  font-size: var(--fs-number);
+  line-height: 0.95;
+
+  @include frame-mode {
+    font-size: max(2.5rem, u(96));
+  }
+}
+
+.tx-h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.1;
+
+  @include frame-mode {
+    font-size: max(1rem, u(24));
+  }
+}
+
+// Paso numerado: «01» + título + texto (7 px entre cada uno, como el Figma).
+.paso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  @include frame-mode {
+    gap: u(7);
+  }
+
+  &--ink {
+    .tx-num,
+    .tx-h3 {
+      @include frame-mode {
+        color: rgb(var(--c-navy-mid));
+      }
+    }
+  }
+
+  // «03» a la izquierda y el texto a la derecha.
+  &--fila {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+
+    @include frame-mode {
+      gap: u(12);
+    }
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+
+      @include frame-mode {
+        gap: u(7);
+        width: u(353);
+      }
+    }
+  }
+}
+
+// Inicio de capítulo: número gigante (Ragick 560 px en Figma; respaldo Poppins).
+.inicio-num {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: u(600);
+  line-height: 0.8;
+  color: rgb(var(--c-cream));
+
+  @include flow-mode {
+    display: none;
+  }
+}
+
+.inicio-num-img > img {
+  width: 100%;
+  height: auto;
+}
+
+// Móvil: el número gigante queda detrás de la lista del equipo y la ensucia; ya se lee
+// «Capítulo N» arriba del título, así que se oculta (como el «1» del capítulo 1).
+@include flow-mode {
+  .inicio-num-img {
+    display: none;
+  }
+}
+
+.inicio-sub {
+  margin-top: 0.4rem;
+
+  @include frame-mode {
+    margin-top: u(6);
+  }
+}
+
+.inicio-team {
+  margin-top: 0.75rem;
+
+  @include frame-mode {
+    margin-top: u(13);
+  }
+}
+
+.titulo-2l {
+  line-height: 1;
+}
+
+// Círculos del proceso de diseño sobre arena: trazo azul oscuro (Figma: #1B2559 al 60 %).
+@include frame-mode {
+  .ucd-fx--ink li,
+  .ucd-fx--ink li:last-child {
+    border: 3px solid rgb(27 37 89 / 0.6);
+    box-shadow: none;
+  }
+
+  .ucd-fx--azul li {
+    border: 3px solid rgb(var(--c-blue) / 0.75);
+    box-shadow: none;
+  }
+
+  .ucd-fx--azul li:nth-child(2) {
+    border-color: rgb(var(--c-navy-mid) / 0.8);
+  }
+}
+
+.ucd-fx--azul {
+  @include frame-mode {
+    --size: #{u(135)};
+  }
+}
+
+// --- Imágenes ------------------------------------------------------------------
+.fx-radius {
+  border-radius: 12px;
+
+  @include frame-mode {
+    border-radius: u(15);
+  }
+}
+
+.fx-radius-lg {
+  border-radius: 14px;
+
+  @include frame-mode {
+    border-radius: u(20);
+  }
+}
+
+// Imagen con pie centrado debajo (10 px de separación).
+.caption-fig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+
+  @include frame-mode {
+    gap: u(10);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    text-align: center;
+  }
+}
+
+.caption-centro {
+  text-align: center;
+}
+
+// --- Lámina: tarjeta crema con ilustraciones ---------------------------------------
+.lamina {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: var(--r);
+
+  @include frame-mode {
+    position: absolute;
+    width: u(var(--w)); // (si no, el `width: 100%` de arriba le gana al de `.fx`)
+    height: u(var(--h));
+  }
+
+  &__piece {
+    position: absolute;
+    display: block;
+
+    > img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: none;
+    }
+  }
+
+  &--tarjeta {
+    border-radius: 18px;
+    background: rgb(var(--c-cream));
+
+    @include frame-mode {
+      border-radius: u(30);
+    }
+  }
+}
+
+// --- Móvil: el texto pasa por encima de la arena ----------------------------------
+// En modo flujo el texto se apila sobre la franja de arte; una sombra azul lo
+// separa de la arena clara y la mancha de damero se atenúa.
+@include flow-mode {
+  .scene:is(#{$capitulos}) {
+    .frame--html {
+      text-shadow: 0 1px 2px rgb(23 32 76 / 0.9), 0 0 14px rgb(23 32 76 / 0.85);
+    }
+
+    .mancha {
+      opacity: 0.45;
+    }
+  }
+}
+
+// --- Pausar lo que no se ve ------------------------------------------------------
+.scene:is(#{$capitulos}):not(.is-active) {
+  .art *,
+  .lamina *,
+  .fx > img {
+    animation-play-state: paused;
+  }
+}
+
+// --- Movimiento reducido: todo quieto ---------------------------------------------
+@include reduced-motion {
+  .scene:is(#{$capitulos}) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+    }
+  }
+}

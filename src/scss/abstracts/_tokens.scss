@@ -1,0 +1,91 @@
+// =============================================================================
+// TOKENS DEL DISEÑO — fuente única de verdad.
+// Salen del Figma "PORTAFOLIO 2026" (ver docs/fase-1-figma.md).
+// base/_root.scss los publica como CSS custom properties y
+// tailwind.config.js los consume desde ahí. No repetir valores en otro lugar.
+// =============================================================================
+@use 'functions' as fn;
+
+// --- Colores ---------------------------------------------------------------
+$colors: (
+  'navy':        #1b2559, // fondo principal
+  'navy-deep':   #17204c, // fondo de "Inicio de proyecto"
+  'navy-darker': #151d46, // paso intermedio del degradado de "Inicio"
+  'navy-mid':    #233074, // paso intermedio del degradado de "Texto/Proceso"
+  'royal':       #3a4fbf, // final del degradado (zona de olas)
+  'blue':        #2f63e0, // paleta de marca
+  'sky':         #6bb6ee, // títulos, números, breadcrumb
+  'cream':       #f2e6d3, // paleta de marca
+  'gold':        #f6b91e, // paleta de marca / dorado de portada
+  'white':       #ffffff, // párrafos
+);
+
+// --- Degradados de fondo (verticales, tal cual el Figma) --------------------
+$gradients: (
+  'inicio':  linear-gradient(180deg, #17204c 47.596%, #151d46 75%, #1b2559 100%),
+  'texto':   linear-gradient(180deg, #1b2559 47.596%, #233074 75%, #3a4fbf 100%),
+  'proceso': linear-gradient(180deg, #1b2559 38.942%, #233074 66.827%, #3a4fbf 100%),
+);
+
+// --- Tipografía --------------------------------------------------------------
+// Ragick es comercial: hasta tener el archivo se usa el fallback.
+$font-display: ('Ragick', 'Poppins', system-ui, sans-serif);
+$font-body:    ('Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif);
+
+// Escala: el máximo es el valor del Figma a 1400 px, el mínimo es legible a 360 px.
+$font-sizes: (
+  'hero':    fn.fluid(200, 560), // número del proyecto
+  'display': fn.fluid(52, 110),  // título del proyecto
+  'number':  fn.fluid(64, 96),   // pasos 01, 02…
+  'h2':      fn.fluid(30, 42),   // títulos de bloque / subtítulo
+  'h3':      fn.fluid(20, 24),   // título de paso
+  'body':    fn.rem(15),         // párrafos
+  'eyebrow': fn.fluid(13, 15),   // breadcrumb (Ragick)
+  'caption': fn.rem(10),         // texto en círculos UCD (10 px en Figma; vigilar legibilidad)
+);
+
+// --- Espaciado y layout ------------------------------------------------------
+$space: (
+  'title-gap': fn.rem(12), // título → párrafo
+  'step-gap':  fn.rem(7),  // número → título de paso
+  'gutter':    fn.fluid(20, 96), // margen lateral de escena
+);
+
+$stage-width: 1400px; // ancho del frame en Figma
+$stage-height: 790px;
+$stage-max: 1400px;   // ancho máximo del contenido en pantallas anchas
+
+// --- Radios ------------------------------------------------------------------
+$radii: (
+  'media':   fn.rem(14), // imágenes de proceso
+  'feature': fn.rem(20), // imágenes destacadas
+);
+
+// --- Breakpoints (iguales a los de Tailwind) --------------------------------
+$breakpoints: (
+  'sm': 640px,
+  'md': 768px,
+  'lg': 1024px,
+  'xl': 1280px,
+  '2xl': 1536px,
+);
+
+// --- Movimiento (propuesta: el Figma no define animaciones) -----------------
+$motion: (
+  'dur-scene':   900ms, // duración total del cambio de escena
+  'dur-element': 700ms, // entrada/salida de cada elemento
+  'dur-fade':    350ms, // fundido con prefers-reduced-motion
+  'enter-delay': 250ms, // la escena nueva espera a que la vieja empiece a salir
+  'stagger':     80ms,  // retraso escalonado entre elementos
+  'shift':       6vw,   // distancia del desplazamiento horizontal
+  'ease-out':    cubic-bezier(0.22, 1, 0.36, 1),
+  'ease-in':     cubic-bezier(0.64, 0, 0.78, 0),
+);
+
+// --- Capas -------------------------------------------------------------------
+$z: (
+  'scene': 1,
+  'scene-active': 2,
+  'waves': 3,
+  'ui': 10,
+);

@@ -1,0 +1,246 @@
+// =============================================================================
+// CAPÍTULO 6 — ITD Bootcamp: Identidad de marca y estrategia (Figma «PROYECTO 6»)
+// El fundido entre escenas, la pausa de bucles y el movimiento reducido están en
+// _arena.scss; el mar (fadeWave) en _capitulo-1.scss. En el video del prototipo
+// (2:40 → 3:06) solo se mueve el mar: aquí no hay más animaciones propias.
+// =============================================================================
+@use '../abstracts' as *;
+
+// --- Fondos (medidos en el video) ------------------------------------------------
+// Inicio: degradado de «Inicio»; Texto: el de «Texto»; el resto, el de «Proceso».
+.scene.scene--inicio-proyecto-6 { --scene-bg: var(--grad-inicio); }
+.scene.scene--texto-proyecto-6 { --scene-bg: var(--grad-texto); }
+
+.scene:is(
+  .scene--proceso-tecnico-proyecto-6,
+  .scene--proceso-proyecto-6,
+  .scene--resultados-proyecto-6,
+  .scene--entregable-1-proyecto-6,
+  .scene--entregable-2-proyecto-6,
+  .scene--entregable-3-proyecto-6,
+  .scene--resultados-mas-proyecto-6
+) {
+  --scene-bg: var(--grad-proceso);
+}
+
+// Móvil: qué parte del arte queda al centro (el «6» en Inicio).
+.scene--inicio-proyecto-6 { --art-c: 0.22; }
+
+.c6-centro {
+  text-align: center;
+}
+
+// --- INICIO ----------------------------------------------------------------------
+// Subtítulo en y 300 (título de 110 px en y 186).
+.c6-inicio-sub {
+  margin-top: 0.4rem;
+
+  @include frame-mode {
+    margin-top: u(4);
+  }
+}
+
+// Frame 1: columnas de 201 / 193 / 204 / 204 px, 10 px a cada lado de filetes de
+// 1 × 53 px centrados en la altura (y 12.5).
+.c6-team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+
+  @include frame-mode {
+    flex-wrap: nowrap;
+    gap: u(10);
+  }
+
+  &__p {
+    margin: 0;
+
+    @include frame-mode {
+      flex: none;
+      width: u(var(--cw));
+      white-space: nowrap;
+    }
+  }
+
+  &__divider {
+    flex: none;
+    width: 1px;
+    align-self: center;
+    height: 3.3rem;
+    border-radius: 2px;
+    background: rgb(var(--c-white));
+
+    @include frame-mode {
+      height: u(53);
+    }
+
+    @include flow-mode {
+      display: none;
+    }
+  }
+}
+
+// --- PROCESO TÉCNICO ------------------------------------------------------------------
+.c6-paso .tx-body p + ul {
+  margin-top: 0;
+}
+
+// «03 Proponer»: lista de etapas con viñeta (viñeta en x +32, texto en x +45).
+.c6-etapas {
+  margin: 0;
+  padding-left: 2.8em;
+  list-style: disc;
+
+  @include frame-mode {
+    padding-left: u(45);
+  }
+
+  li::marker {
+    font-size: 0.8em;
+  }
+}
+
+// --- PROCESO (Design Thinking) ----------------------------------------------------------
+.c6-ucd {
+  display: flex;
+  flex-direction: column;
+
+  @include frame-mode {
+    display: block;
+    height: u(504);
+
+    > * {
+      position: absolute;
+      left: 0;
+      width: 100%;
+    }
+  }
+
+  // Posiciones dentro del grupo UCD (565 × 504): título 0, círculos 55, «¿Qué
+  // encontramos?» 226, lista 263.
+  .tx-h2 { @include frame-mode { top: 0; } }
+  .c6-ucd__sub { margin-top: 1rem; @include frame-mode { top: u(226); margin: 0; } }
+  .c6-hallazgos { @include frame-mode { top: u(263); } }
+}
+
+// Cinco círculos de 135 px cada 100 px; trazo de 3 px al 60 % (colores del export UCD.png).
+.c6-ucd__circulos {
+  --size: min(7.5rem, calc((100vw - 2 * var(--space-gutter)) / 4.05));
+
+  margin: 0.75rem 0 0.25rem;
+
+  @include frame-mode {
+    --size: #{u(135)};
+    top: u(55);
+    margin: 0;
+  }
+
+  li,
+  li:last-child {
+    border: 1.5px solid rgb(var(--c6-trazo) / 0.6);
+    box-shadow: none;
+
+    @include frame-mode {
+      border-width: 3px;
+    }
+  }
+
+  li { --c6-trazo: 58 78 192; }                   // #3a4fc0
+  li:nth-child(2) { --c6-trazo: 35 48 117; }      // #233075
+  li:nth-child(3) { --c6-trazo: 47 98 223; }      // #2f62df
+  li:nth-child(4) { --c6-trazo: 107 182 238; }    // #6bb6ee
+}
+
+.c6-hallazgos {
+  margin: 0.5rem 0 0;
+  padding-left: 1.4em;
+  list-style: disc;
+
+  @include frame-mode {
+    margin: 0;
+    padding-left: u(22);
+  }
+
+  li::marker {
+    font-size: 0.8em;
+  }
+}
+
+// REF: la imagen exportada trae el pie debajo; se muestra solo la foto (434 × 357,
+// esquinas ya redondeadas en el PNG) y el pie va como texto real.
+.c6-ref {
+  > img {
+    width: min(100%, calc(50dvh * 434 / 357));
+    aspect-ratio: 434 / 357;
+    object-fit: cover;
+    object-position: top;
+
+    @include frame-mode {
+      width: u(434);
+    }
+  }
+}
+
+// --- RESULTADOS: láminas del brandbook --------------------------------------------------
+.c6-galeria {
+  margin: 0;
+
+  @include flow-mode {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  @include frame-mode {
+    height: u(375);
+  }
+}
+
+.c6-lamina {
+  @include flow-mode {
+    width: 100%;
+    aspect-ratio: var(--r);
+    object-fit: cover;
+    border-radius: 10px;
+  }
+}
+
+.c6-qr {
+  @include flow-mode {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 11rem;
+  }
+}
+
+// --- ENTREGABLES: patrones a pantalla completa ---------------------------------------------
+.c6-patron > img {
+  width: 100%;
+  height: 100%;
+}
+
+// Móvil: el patrón cubre toda la escena (el arte no se muestra).
+.c6-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+  pointer-events: none;
+}
+
+// Breadcrumb legible sobre el patrón en móvil.
+@include flow-mode {
+  .scene:is(
+    .scene--entregable-1-proyecto-6,
+    .scene--entregable-2-proyecto-6,
+    .scene--entregable-3-proyecto-6,
+    .scene--resultados-mas-proyecto-6
+  ) .breadcrumb-fx {
+    align-self: center;
+    width: fit-content;
+    padding: 0.35rem 0.9rem;
+    border-radius: 9999px;
+    background: rgb(var(--c-navy) / 0.85);
+  }
+}

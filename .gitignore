@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+Thumbs.db
+.env*
+
+# Exportaciones crudas de Figma (se convierten con npm run images)
+design-exports/
+
+_to_delete/
+.preview/

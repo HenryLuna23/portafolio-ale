@@ -1,0 +1,68 @@
+@use 'sass:map';
+@use 'tokens' as t;
+
+/// Media query mobile first con los breakpoints de Tailwind.
+/// @include mq(lg) { … }
+@mixin mq($bp) {
+  @media (min-width: map.get(t.$breakpoints, $bp)) {
+    @content;
+  }
+}
+
+/// Estilos solo para quien pide menos movimiento.
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+/// Anillo de foco visible y consistente.
+@mixin focus-ring($color: rgb(var(--c-gold)), $offset: 3px) {
+  &:focus-visible {
+    outline: 2px solid $color;
+    outline-offset: $offset;
+  }
+}
+
+/// Contenedor centrado con el ancho del frame de Figma.
+@mixin stage {
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+  padding-inline: var(--space-gutter);
+}
+
+/// Llena la escena completa.
+@mixin cover {
+  position: absolute;
+  inset: 0;
+}
+
+/// Oculta visualmente pero deja el contenido para lectores de pantalla.
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/// Modo frame: pantallas anchas, el diseño se ve igual que el frame del Figma.
+/// Modo flujo: móvil y pantallas verticales, el texto se apila y se puede desplazar.
+$frame-mode: '(min-width: 900px) and (min-aspect-ratio: 5/4)';
+
+@mixin frame-mode {
+  @media #{$frame-mode} {
+    @content;
+  }
+}
+
+@mixin flow-mode {
+  @media not all and #{$frame-mode} {
+    @content;
+  }
+}

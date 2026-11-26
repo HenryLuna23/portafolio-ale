@@ -1,0 +1,109 @@
+// =============================================================================
+// CAPÍTULO 2 — DrinkDer (Figma sección «PROYECTO 2»)
+// Lo común con el capítulo 3 (arena, sombras, láminas, fundido) está en _arena.scss.
+// Movimiento copiado del video del prototipo (docs/video-prototipo-2026-11-23.md):
+// en este capítulo solo se mueven el mar, la niña del botón y la escena «Resultado».
+// =============================================================================
+@use '../abstracts' as *;
+
+.scene--texto-proyecto-2 { --scene-bg: var(--grad-texto); }
+.scene--fotografias-proyecto-2 { --scene-bg: var(--grad-proceso); }
+
+// Móvil: qué parte de la ilustración queda al centro (ver .art en _html-frame).
+.scene--inicio-proyecto-2 { --art-c: 0.6; }
+.scene--proceso-proyecto-2 { --art-c: 0.5; }
+.scene--fotografias-2-proyecto-2 { --art-c: 0.8; }
+.scene--resultado-final-proyecto-2 { --art-c: 0.75; }
+
+// En el Figma el tramo final de «El reto» es más angosto para rodear la mancha.
+.reto2__angosto {
+  @include frame-mode {
+    width: u(335);
+  }
+}
+
+// --- TEXTO: fondo OLEAJE PLANO que cambia de forma --------------------------------
+// Las 3 variantes usan el fundido del mar (`.wave-fade`, `c1-ola-fundido` en _capitulo-1).
+.oleaje-plano-vivo {
+  height: u(790);
+  overflow: hidden;
+}
+
+// --- FOTOGRAFÍAS: hojas DELANTE de la tarjeta -----------------------------------------
+.scene--html .art--frente {
+  z-index: 2;
+}
+
+// --- RESULTADO FINAL (una sola escena con dos momentos) -------------------------------
+// Pedido de Alejandra (26/11): la parte del botón dura 2 s más que en el prototipo. La niña
+// aprieta el botón a +1 s (0.35 s) y a +2.55 s la escena corta al Resultado. Ahí el damero
+// arranca con los cuadros oscuros (variante 1) y a los 0.3 s pasa a azul; después los
+// círculos alternan entre las variantes 2 y 3 (cambian de tamaño cada ~0.5 s).
+$rf-boton: 1s;
+$rf-fase2: 2.55s;
+$rf-azul: $rf-fase2 + 0.3s;
+
+@keyframes c2-boton {
+  0%, 100% { translate: 0 0; scale: 1 1; }
+  45% { translate: 0 u(10); scale: 1.01 0.975; }
+}
+
+.boton > img {
+  transform-origin: 50% 100%;
+}
+
+.scene--resultado-final-proyecto-2.is-active .boton > img {
+  animation: c2-boton 0.35s ease-in-out $rf-boton both;
+}
+
+@keyframes c2-fase2 {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.c2-fase2 {
+  opacity: 0;
+}
+
+.art > .c2-fase2 {
+  position: absolute;
+  inset: 0;
+}
+
+.scene--resultado-final-proyecto-2.is-active .c2-fase2 {
+  animation: c2-fase2 0.08s linear $rf-fase2 forwards;
+}
+
+.damero {
+  > .damero__v {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  > .damero__v--2,
+  > .damero__v--3 {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes c2-damero-azul { to { opacity: 1; } }
+
+// La 3 se funde encima de la 2 (que queda opaca debajo) y vuelve: los círculos laten.
+@keyframes c2-damero-late {
+  0%, 35% { opacity: 0; }
+  50%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.scene--resultado-final-proyecto-2.is-active .damero {
+  > .damero__v--2 { animation: c2-damero-azul 0.3s ease-in-out $rf-azul forwards; }
+  > .damero__v--3 { animation: c2-damero-late 1s ease-in-out ($rf-azul + 0.3s) infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .damero > .damero__v--2 { opacity: 1; }
+}
