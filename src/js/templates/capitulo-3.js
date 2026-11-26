@@ -100,6 +100,11 @@ function texto() {
   return `
     <div class="art" aria-hidden="true">
       ${duna(95, 'duna--texto')}
+      <!-- Sombras bajo la niña y cada estrella (en el Figma las tiene; el export no). Medidas
+           sobre el export: estrella izq. base (194, 664), niña (373, 674), estrella der. (558, 639). -->
+      ${sombra({ x: 139, y: 650, w: 110, h: 28, cls: 'sombra--camina' })}
+      ${sombra({ x: 283, y: 660, w: 180, h: 32, cls: 'sombra--camina' })}
+      ${sombra({ x: 503, y: 625, w: 112, h: 28, cls: 'sombra--camina' })}
       <!-- CAMINANDO (instancia 541:1090 en 108, 168 · 543 × 522): sus dos variantes. -->
       <div class="deco camina3" style="${pos(108, 168, 543, 522)}" data-anim="fade">
         <img class="camina3__1" src="${camina1}" alt="" width="1086" height="1044" decoding="async" />

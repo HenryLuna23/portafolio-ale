@@ -45,7 +45,9 @@ import pantallaSalir from '../../assets/images/capitulo-2/pantalla-salir.webp';
 import pantallaMatch from '../../assets/images/capitulo-2/pantalla-match.webp';
 import ninaDuda from '../../assets/images/capitulo-2/nina-duda.webp';
 import qrDrinkder from '../../assets/images/capitulo-2/qr-drinkder.webp';
-import ninaBoton from '../../assets/images/capitulo-2/nina-boton.webp';
+// La niña del botón: antes de apretar («image 66») y apretando («image 67»).
+import botonAntes from '../../assets/images/capitulo-2/boton-antes.webp';
+import botonAprieta from '../../assets/images/capitulo-2/boton-aprieta.webp';
 import celular from '../../assets/images/capitulo-2/celular-drinkder.webp'; // INICIO 1 + marco (image 14)
 // Mar: las mismas 3 variantes de OLEAJE del capítulo 1.
 import oleaje1 from '../../assets/images/capitulo-1/oleaje-1.webp';
@@ -281,15 +283,26 @@ const celularYQr = () => `
 // La niña aprieta el botón y, sin tocar ninguna tecla, la escena corta al «Resultado»
 // (Figma 500:1174). El celular y el QR no se mueven. El fondo del Resultado son los 3
 // exports del componente: el agua queda quieta y solo cambian cuadros y círculos.
+// La niña del botón va al 80 % del Figma (pedido 26/11), apoyada en la misma esquina
+// de abajo a la derecha (antes 782, 314 · 534 px).
 function resultadoFinal() {
   return `
     <div class="art" aria-hidden="true">
       ${arena(arenaImg, { x: -271, y: 85, w: 1937, h: 742 })}
-      ${deco({ x: 782, y: 314, w: 534, src: ninaBoton, cls: 'boton', anim: 'fade' })}
+      <div class="deco boton" style="${pos(889, 409, 427)}" data-anim="fade">
+        <img class="boton__antes" src="${botonAntes}" alt="" width="1068" height="980" decoding="async" />
+        <img class="boton__aprieta" src="${botonAprieta}" alt="" width="1106" height="962" decoding="async" />
+      </div>
 
       <!-- Resultado: fondo completo (agua QUIETA, damero, círculos y destellos) en sus 3
            variantes; solo cambian los cuadros y los círculos. -->
       <div class="c2-fase2">
+        <!-- Copia que se estira a lo ancho SOLO para rellenar los costados en pantallas
+             anchas (js/sangrado.js); el damero de encima no se deforma, así las casillas
+             no se corren debajo del texto «Resultado». -->
+        <div class="deco damero-fondo" style="${pos(0, 0, 1407, 794)}">
+          <img src="${damero2}" alt="" width="2814" height="1588" decoding="async" />
+        </div>
         <div class="deco damero" style="${pos(0, 0, 1407, 794)}">
           <img class="damero__v damero__v--1" src="${damero1}" alt="" width="2814" height="1588" decoding="async" />
           <img class="damero__v damero__v--2" src="${damero2}" alt="" width="2814" height="1588" decoding="async" />

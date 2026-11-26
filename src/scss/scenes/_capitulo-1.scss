@@ -142,12 +142,12 @@ $ola-ciclo: 3s; // ~1 s por variante (0.5 s del video + 0.5 s más, pedido 26/11
   > .wave__v--3 { animation: c1-ola-3 $ola-ciclo ease-in-out infinite; }
 }
 
-// En pantallas más altas que el diseño (tablets), el mar continúa hasta el borde
-// inferior en vez de cortarse con el frame.
+// En pantallas más altas que el diseño (tablets) el mar continúa hasta el borde inferior,
+// y en las más anchas los fondos llegan a los costados (js/sangrado.js): la capa de
+// ilustración no recorta en ningún sentido (la escena ya recorta al borde de la pantalla).
 @include frame-mode {
   .scene--html .art {
     overflow: visible;
-    overflow-x: clip;
   }
 }
 

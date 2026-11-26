@@ -54,6 +54,9 @@
     left: auto;
     grid-area: 1 / 1;
     width: var(--frame-w);
+    // Los fondos de ancho completo se estiran fuera del cuadro hasta el borde de la
+    // pantalla (js/sangrado.js). Ver también _capitulo-1.scss (overflow: visible).
+    overflow: visible;
   }
 }
 
@@ -72,6 +75,11 @@
 }
 
 // --- Capa de texto -------------------------------------------------------------
+// Escenas sin ilustración: el texto puede usar toda la pantalla.
+.scene--html:has(> .art:empty) .frame--html {
+  --texto-fin: 0px;
+}
+
 .scene--html .frame--html {
   position: relative;
   z-index: 1;
@@ -81,8 +89,13 @@
   flex-direction: column;
   // Centrado vertical en móvil/tablet; si el texto no cabe, empieza arriba y se desplaza.
   justify-content: safe center;
-  // Móvil: el texto se desvanece antes de llegar a las flechas de navegación.
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 7.5rem), transparent calc(100% - 4rem));
+  // Móvil: la ilustración ocupa una franja abajo (--art-h). El texto se desvanece al
+  // llegar a la parte donde están los personajes (~60 % inferior de la franja) para no
+  // encimarse con ellos; el relleno de abajo deja subir el último párrafo por encima.
+  --art-h: calc(var(--art-w, 100vw) * 790 / 1400);
+  // Nunca más del 40 % de la pantalla (celular en horizontal: la franja es casi toda la altura).
+  --texto-fin: min(calc(var(--art-h) * 0.6), 40dvh);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--texto-fin) - 2.5rem), transparent calc(100% - var(--texto-fin)));
   gap: 1.75rem;
   width: 100%;
   height: 100%;
@@ -91,7 +104,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   // En tablets el texto no se estira a todo el ancho (líneas de lectura cómodas).
-  padding: 4.5rem max(var(--space-gutter), (100% - 40rem) / 2) 10rem;
+  padding: 4.5rem max(var(--space-gutter), (100% - 40rem) / 2) calc(var(--texto-fin) + 2rem);
   scrollbar-width: none;
 
   &::-webkit-scrollbar {

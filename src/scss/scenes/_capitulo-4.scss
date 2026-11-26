@@ -347,8 +347,10 @@ $fila-paso: 0.85s;
 }
 
 // Niña que se asoma («image 81»): entra deslizándose y se queda quieta.
+// Parte desde fuera de la PANTALLA (no solo del cuadro): en pantallas anchas el costado
+// también se ve, así que con −760 px del Figma asomaba antes de tiempo.
 @keyframes c4-asoma {
-  from { translate: u(-760) 0; }
+  from { translate: -100vw 0; }
 }
 
 .c4-asomo-nina > img {

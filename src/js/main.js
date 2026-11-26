@@ -10,6 +10,7 @@ import { bindInput } from './input.js';
 import { renderScenes } from './render-scenes.js';
 import { createChapterRoute } from './chapter-route.js';
 import { capitulo1Props } from './templates/capitulo-1.js';
+import { initSangrado } from './sangrado.js';
 import { qs } from './utils.js';
 
 document.documentElement.classList.replace('no-js', 'js');
@@ -19,6 +20,8 @@ const list = renderScenes(root);
 // Capa persistente del capítulo 1 (estrella y elevación): vive fuera de las
 // escenas para poder viajar de una a otra sin cortarse.
 root.insertAdjacentHTML('afterend', capitulo1Props());
+// Arena, mar y fondos de ancho completo llegan hasta los bordes en pantallas anchas.
+initSangrado(root);
 
 const route = createChapterRoute(list);
 const scenes = new SceneController(root, { ...CONFIG, route });

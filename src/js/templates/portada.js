@@ -20,7 +20,7 @@ export default function portadaTemplate() {
       <h2 class="sr-only">Portafolio 2026 · Diseñadora Estratégica</h2>
       <p class="fx portada__ayuda" style="${pos(764, 689, 560)}">
         <span class="portada__teclas">Utiliza las flechas (← →) para navegar en esta historia</span>
-        <span class="portada__toque">Desliza o usa las flechas para navegar en esta historia</span>
+        <span class="portada__toque">Desliza a la izquierda o a la derecha para navegar en esta historia</span>
       </p>
     </div>`;
 }

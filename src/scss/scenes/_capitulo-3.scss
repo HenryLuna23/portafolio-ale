@@ -18,7 +18,7 @@
 
 // Ilustraciones: toda la escena es arena (solo en pantallas anchas; en móvil el
 // texto sigue sobre azul para que se lea).
-.scene--ilustraciones-proyecto-3 {
+.scene.scene.scene--ilustraciones-proyecto-3 {
   @include frame-mode {
     --scene-bg: #b4a293;
   }

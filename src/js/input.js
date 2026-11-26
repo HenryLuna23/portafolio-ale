@@ -1,7 +1,7 @@
 import { isEditable } from './utils.js';
 
 /**
- * Conecta teclado, swipe (pantallas táctiles) y (opcional) rueda con el SceneController.
+ * Conecta teclado (computadora), deslizar (celulares y tablets) y (opcional) rueda con el SceneController.
  * No hay flechas en pantalla: en escritorio se navega solo con ← y → del teclado.
  * Devuelve una función para desconectar todo.
  *
@@ -62,33 +62,43 @@ export function bindInput(scenes, config) {
     { signal },
   );
 
-  // --- Swipe horizontal (táctil y lápiz) ---------------------------------------
+  // --- Deslizar a la izquierda / derecha (celulares y tablets) ---------------------
+  // Eventos táctiles (no de puntero): siguen llegando aunque el texto de la escena se
+  // desplace en vertical, así un gesto un poco diagonal no se pierde.
+  //   · dedo hacia la izquierda → escena siguiente · hacia la derecha → anterior
+  //   · cuenta si recorre al menos `swipeThreshold` px, domina sobre el vertical y dura
+  //     menos de 0.8 s (un arrastre lento para leer no cambia de escena).
   let start = null;
 
   scenes.root.addEventListener(
-    'pointerdown',
+    'touchstart',
     (event) => {
-      if (event.pointerType === 'mouse' || !event.isPrimary) return;
-      start = { x: event.clientX, y: event.clientY };
+      if (event.touches.length !== 1) {
+        start = null;
+        return;
+      }
+      const t = event.touches[0];
+      start = { x: t.clientX, y: t.clientY, time: performance.now() };
     },
     { signal, passive: true },
   );
 
   scenes.root.addEventListener(
-    'pointerup',
+    'touchend',
     (event) => {
-      if (!start || !event.isPrimary) return;
-      const dx = event.clientX - start.x;
-      const dy = event.clientY - start.y;
+      if (!start || event.changedTouches.length !== 1) return;
+      const t = event.changedTouches[0];
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      const quick = performance.now() - start.time < 800;
       start = null;
-      // Horizontal claro: supera el umbral y domina sobre el vertical.
-      if (Math.abs(dx) < config.swipeThreshold || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      if (!quick || Math.abs(dx) < config.swipeThreshold || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       dx < 0 ? scenes.next() : scenes.prev();
     },
     { signal, passive: true },
   );
 
-  scenes.root.addEventListener('pointercancel', () => (start = null), { signal, passive: true });
+  scenes.root.addEventListener('touchcancel', () => (start = null), { signal, passive: true });
 
   // --- Rueda (opcional) ------------------------------------------------------
   if (config.wheel) {

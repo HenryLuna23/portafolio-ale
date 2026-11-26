@@ -443,3 +443,20 @@ Opcionales a confirmar: rueda del mouse, flechas arriba y abajo, teclas Inicio y
 - (26/11) Escenas 26 y 27: cada estrella sube y baja 10 px con «dos capas» (`c4-flota-a`, ciclo 2.2 s: 1.1 s por
   posición, 0.5 s más lento que la estrella del logo). La aparición va en `.c4-estrella__flota`, el viaje entre
   escenas en `.c4-estrella`.
+
+### Móvil (26/11/2026)
+- **Deslizar**: `input.js` usa eventos táctiles (`touchstart/touchend`): izquierda = siguiente, derecha = anterior;
+  cuenta si recorre ≥ 50 px, domina sobre el vertical y dura < 0.8 s. Portada: «Desliza a la izquierda o a la derecha».
+- **Texto vs. ilustración**: en modo flujo el texto se desvanece al llegar a la franja de la ilustración
+  (`--texto-fin` = 60 % de la franja, máx. 40dvh) y el relleno inferior deja subir el último párrafo por encima.
+  Escenas sin ilustración (`.art:empty`) usan toda la pantalla.
+- Auditoría automática en 375 × 812: ningún bloque se sale de la pantalla en las 77 escenas.
+- **Pantallas más anchas que 16:9** (`js/sangrado.js`): el cuadro se centra y quedaban franjas; los fondos de
+  ancho completo (x ≤ 5 y x + w ≥ 1395) se extienden hasta el borde: arena/mar/agua/velos solo a lo ancho, fotos
+  a cuadro completo parejo; portada, marco del cierre, patrones (cap. 6) y la fila de estrellas no se tocan.
+  `.art` en modo frame: `overflow-x: visible; overflow-y: clip`. Ilustraciones 3: fondo arena reforzado.
+- (26/11) Ojo: `_capitulo-1.scss` tenía una regla GLOBAL `.scene--html .art { overflow-x: clip }` que anulaba el
+  sangrado en muchas escenas. Ahora `.art` en modo frame es `overflow: visible` (la escena recorta al borde).
+- (26/11) DrinkDer Resultado: el damero NO se estira (se corría bajo el texto); detrás va `.damero-fondo` (copia
+  estirada) que rellena los costados. Niña del botón: `boton-antes.webp` («image 66») → `boton-aprieta.webp`
+  («image 67», −20/−8 px del export) de +1 s a +1.6 s, con «dos capas». Escena 16: sombras bajo niña y estrellas.

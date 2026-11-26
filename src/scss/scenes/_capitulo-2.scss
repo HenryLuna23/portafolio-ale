@@ -43,17 +43,54 @@ $rf-boton: 1s;
 $rf-fase2: 2.55s;
 $rf-azul: $rf-fase2 + 0.3s;
 
-@keyframes c2-boton {
-  0%, 100% { translate: 0 0; scale: 1 1; }
-  45% { translate: 0 u(10); scale: 1.01 0.975; }
+// La niña aprieta el botón: «image 66» (antes) → «image 67» (apretando) → vuelve a la 66.
+// Mismo cambio de «dos capas» aprobado: la pose nueva entra ENCIMA en 0.1 s y la de abajo
+// sigue opaca hasta que termina; nunca se ve transparente. Aprieta de +1 s a +1.6 s.
+// La 67 está exportada con otro encuadre: va 20 px a la izquierda y 8 px arriba (en el
+// export a 2x) respecto de la 66, medido haciendo coincidir la cabeza.
+.boton {
+  isolation: isolate;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  > .boton__aprieta {
+    position: absolute;
+    left: calc(-20 / 1068 * 100%);
+    top: calc(-8 / 980 * 100%);
+    width: calc(1106 / 1068 * 100%);
+    max-width: none;
+    opacity: 0;
+  }
 }
 
-.boton > img {
-  transform-origin: 50% 100%;
+// Ventana de 0.8 s que empieza al apretar (+1 s): 0–12.5 % entra la 67 encima;
+// 75–87.5 % vuelve la 66 encima; luego se apaga la 67.
+@keyframes c2-pulsa-antes {
+  0%, 12.5% { opacity: 1; z-index: 1; }
+  12.51%, 75% { opacity: 0; z-index: 3; animation-timing-function: ease-in-out; }
+  87.5% { opacity: 1; z-index: 3; }
+  100% { opacity: 1; z-index: 2; }
 }
 
-.scene--resultado-final-proyecto-2.is-active .boton > img {
-  animation: c2-boton 0.35s ease-in-out $rf-boton both;
+@keyframes c2-pulsa-aprieta {
+  0% { opacity: 0; z-index: 2; animation-timing-function: ease-in-out; }
+  12.5%, 87.5% { opacity: 1; z-index: 2; }
+  87.51%, 100% { opacity: 0; z-index: 1; }
+}
+
+.scene--resultado-final-proyecto-2.is-active .boton {
+  > .boton__antes { animation: c2-pulsa-antes 0.8s linear $rf-boton both; }
+  > .boton__aprieta { animation: c2-pulsa-aprieta 0.8s linear $rf-boton both; }
+}
+
+.damero-fondo > img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 @keyframes c2-fase2 {
